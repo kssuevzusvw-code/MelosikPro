@@ -1,0 +1,19 @@
+# .NET / Visual Studio build outputs
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+*.log
+
+# Packaged release artifacts (upload to GitHub Releases instead of git tree)
+release/
+*.zip
+*.exe
+*.msi
+
+# Local OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini

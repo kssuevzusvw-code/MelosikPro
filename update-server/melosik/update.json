@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "releaseDate": "2026-11-26",
+  "size": "18.0 MB",
+  "summary": "Melosik Pro Glass Studio with auto-update support.",
+  "highlights": [
+    "Glass Studio flat minimal design",
+    "Auto-update checker on port 1245 (LAN, VPN, Public IP)",
+    "Proportional album cover accent color"
+  ],
+  "downloadUrl": "/melosik/MelosikPro-2.0.0.zip"
+}

@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Melosik Pro</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    <link id="glass-theme-stylesheet" rel="stylesheet" href="styles-glass.css">
+    <style>
+        /* Keep Glass-only structural elements hidden in Classic mode */
+        body:not(.ui-apple-glass) .glass-ambient-backdrop,
+        body:not(.ui-apple-glass) .glass-brand-header,
+        body:not(.ui-apple-glass) .glass-view-header,
+        body:not(.ui-apple-glass) .custom-dd-trigger,
+        body:not(.ui-apple-glass) .custom-dd-menu,
+        body:not(.ui-apple-glass) .settings-tabs-bar,
+        body:not(.ui-apple-glass) .queue-search-wrap,
+        body:not(.ui-apple-glass) .queue-now-playing,
+        body:not(.ui-apple-glass) .context-menu-header,
+        body:not(.ui-apple-glass) .ctx-header-divider {
+            display: none !important;
+        }
+        body:not(.ui-apple-glass) .settings-tab-pane {
+            display: block !important;
+        }
+        /* Settings UI Theme Switcher (works in both Apple Glass & Classic) */
+        .settings-theme-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+        .settings-theme-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .settings-theme-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(0, 229, 255, 0.14);
+            color: #00E5FF;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+        }
+        .theme-switcher-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .theme-preview-flat {
+            background: #0c0d10;
+        }
+        .theme-preview-flat .tp-sidebar {
+            position: absolute; left: 4px; top: 4px; bottom: 15px; width: 24%;
+            border-radius: 3px; background: #16181f; border: 1px solid rgba(255,255,255,0.08);
+        }
+        .theme-preview-flat .tp-main {
+            position: absolute; left: 32%; right: 4px; top: 4px; bottom: 15px;
+            border-radius: 3px; background: #16181f; border: 1px solid rgba(255,255,255,0.08);
+        }
+        .theme-preview-flat .tp-dock {
+            position: absolute; left: 4px; right: 4px; bottom: 4px; height: 8px;
+            border-radius: 3px; background: #1b1d25; border: 1px solid rgba(255,255,255,0.08);
+        }
+        .theme-choice-btn {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.18s ease;
+        }
+        .theme-choice-btn:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(255, 255, 255, 0.22);
+        }
+        .theme-choice-btn.active {
+            border-color: #00E5FF;
+            background: rgba(0, 229, 255, 0.1);
+        }
+        .theme-preview {
+            height: 54px;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .theme-preview-glass {
+            background: radial-gradient(circle at 25% 25%, rgba(250, 45, 72, 0.55), #101018 75%);
+        }
+        .theme-preview-glass .tp-sidebar {
+            position: absolute; left: 4px; top: 4px; bottom: 4px; width: 24%;
+            border-radius: 4px; background: rgba(255, 255, 255, 0.16);
+        }
+        .theme-preview-glass .tp-main {
+            position: absolute; left: 32%; right: 4px; top: 4px; bottom: 16px;
+            border-radius: 4px; background: rgba(255, 255, 255, 0.1);
+        }
+        .theme-preview-glass .tp-dock {
+            position: absolute; left: 35%; right: 8px; bottom: 4px; height: 9px;
+            border-radius: 999px; background: rgba(255, 255, 255, 0.28);
+        }
+        .theme-preview-classic {
+            background: #141418;
+        }
+        .theme-preview-classic .tp-topbar {
+            position: absolute; left: 0; right: 0; top: 0; height: 11px;
+            background: #1A1A1F; border-bottom: 1px solid rgba(0, 229, 255, 0.45);
+        }
+        .theme-preview-classic .tp-main {
+            position: absolute; left: 6px; right: 6px; top: 16px; bottom: 15px;
+            border-radius: 3px; background: #222228;
+        }
+        .theme-preview-classic .tp-bar {
+            position: absolute; left: 0; right: 0; bottom: 0; height: 11px;
+            background: #111115; border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .theme-choice-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .theme-choice-meta strong {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .theme-choice-meta span {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.58);
+            line-height: 1.3;
+        }
+        /* Accent Color Picker inside Settings */
+        .accent-picker-section {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .accent-picker-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 9px;
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .accent-swatches-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .accent-swatch {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .accent-swatch:hover {
+            transform: scale(1.12);
+        }
+        .accent-swatch.active {
+            border-color: #ffffff;
+            transform: scale(1.12);
+        }
+        .accent-custom-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 26px;
+            padding: 0 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            font-size: 11px;
+            font-weight: 600;
+            color: #e5e7eb;
+            cursor: pointer;
+        }
+        .accent-custom-label input[type="color"] {
+            width: 16px;
+            height: 16px;
+            border: none;
+            background: none;
+            padding: 0;
+            cursor: pointer;
+        }
+    </style>
+    <!-- jsmediatags for ID3 Tag parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
+</head>
+<body class="melosik-theme ui-apple-glass">
+    <script>
+        (function () {
+            try {
+                document.body.classList.add('ui-apple-glass', 'ui-mode-glass');
+                if (localStorage.getItem('melosik_sidebar_collapsed') === '1') {
+                    document.body.classList.add('sidebar-collapsed');
+                }
+                var savedAccent = localStorage.getItem('melosik_accent_color');
+                if (savedAccent && /^#[0-9a-fA-F]{6}$/.test(savedAccent)) {
+                    var r = parseInt(savedAccent.slice(1, 3), 16);
+                    var g = parseInt(savedAccent.slice(3, 5), 16);
+                    var b = parseInt(savedAccent.slice(5, 7), 16);
+                    var lum = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+                    document.documentElement.style.setProperty('--dynamic-accent', savedAccent);
+                    document.documentElement.style.setProperty('--dynamic-accent-rgb', r + ', ' + g + ', ' + b);
+                    document.documentElement.style.setProperty('--accent-contrast-text', lum > 0.56 ? '#111318' : '#ffffff');
+                }
+            } catch (e) { }
+        })();
+    </script>
+
+    <!-- DYNAMIC APPLE GLASS AMBIENT BACKDROP -->
+    <div class="glass-ambient-backdrop" id="glass-ambient-backdrop" aria-hidden="true">
+        <div class="glass-ambient-image" id="glass-ambient-image"></div>
+        <div class="glass-ambient-orb orb-1"></div>
+        <div class="glass-ambient-orb orb-2"></div>
+        <div class="glass-ambient-vignette"></div>
+    </div>
+
+    <!-- LOADING SKELETON -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="skeleton-skin">
+            <div class="skeleton-header shimmer">
+                <div class="sk-bar" style="width:150px;"></div>
+                <div class="sk-bar" style="width:210px;"></div>
+                <div class="sk-bar" style="width:90px;"></div>
+            </div>
+            <div class="skeleton-main">
+                <div class="skeleton-loading-label">
+                    <span class="pulse-dot"></span> Loading your music...
+                </div>
+                <div class="skeleton-row shimmer">
+                    <div class="sk-cover"></div>
+                    <div class="skeleton-text"><div class="sk-bar" style="width:65%;"></div><div class="sk-bar" style="width:38%;"></div></div>
+                    <div style="flex:1;"></div>
+                    <div class="sk-bar" style="width:56px; align-self:center;"></div>
+                </div>
+                <div class="skeleton-row shimmer">
+                    <div class="sk-cover"></div>
+                    <div class="skeleton-text"><div class="sk-bar" style="width:80%;"></div><div class="sk-bar" style="width:45%;"></div></div>
+                    <div style="flex:1;"></div>
+                    <div class="sk-bar" style="width:56px; align-self:center;"></div>
+                </div>
+                <div class="skeleton-row shimmer">
+                    <div class="sk-cover"></div>
+                    <div class="skeleton-text"><div class="sk-bar" style="width:58%;"></div><div class="sk-bar" style="width:30%;"></div></div>
+                    <div style="flex:1;"></div>
+                    <div class="sk-bar" style="width:56px; align-self:center;"></div>
+                </div>
+                <div class="skeleton-row shimmer">
+                    <div class="sk-cover"></div>
+                    <div class="skeleton-text"><div class="sk-bar" style="width:72%;"></div><div class="sk-bar" style="width:42%;"></div></div>
+                    <div style="flex:1;"></div>
+                    <div class="sk-bar" style="width:56px; align-self:center;"></div>
+                </div>
+                <div class="skeleton-row shimmer">
+                    <div class="sk-cover"></div>
+                    <div class="skeleton-text"><div class="sk-bar" style="width:62%;"></div><div class="sk-bar" style="width:35%;"></div></div>
+                    <div style="flex:1;"></div>
+                    <div class="sk-bar" style="width:56px; align-self:center;"></div>
+                </div>
+                <div class="skeleton-row shimmer">
+                    <div class="sk-cover"></div>
+                    <div class="skeleton-text"><div class="sk-bar" style="width:76%;"></div><div class="sk-bar" style="width:40%;"></div></div>
+                    <div style="flex:1;"></div>
+                    <div class="sk-bar" style="width:56px; align-self:center;"></div>
+                </div>
+            </div>
+            <div class="skeleton-player shimmer">
+                <div class="sk-cover" style="width:64px; height:64px;"></div>
+                <div class="skeleton-text" style="flex:0 0 200px;">
+                    <div class="sk-bar" style="width:100%;"></div>
+                    <div class="sk-bar" style="width:55%;"></div>
+                </div>
+                <div style="flex:1;"></div>
+                <div class="sk-circle"></div>
+                <div class="sk-circle" style="width:64px; height:64px; background: rgba(0,229,255,0.15); border-radius:50%;"></div>
+                <div class="sk-circle"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WELCOME / ONBOARDING / SETUP SCREEN -->
+    <div class="welcome-setup-overlay" id="welcome-setup-screen" style="display: none;">
+        <div class="welcome-setup-card">
+            <!-- STEP 1: INITIAL WELCOME & FOLDER PICKER -->
+            <div class="welcome-step-content" id="welcome-step-initial">
+                <div class="welcome-logo-badge">
+                    <i class="fa-solid fa-compact-disc welcome-disc-icon"></i>
+                    <div class="welcome-glow-ring"></div>
+                </div>
+                <h1 class="welcome-heading">Welcome to <span class="welcome-brand-gradient">Melosik Pro</span></h1>
+                <p class="welcome-desc">
+                    Experience studio-quality audio playback, synced floating lyrics, and a clean modern aesthetic. Please select your music folder to get started.
+                </p>
+                <div class="welcome-actions">
+                    <button class="btn-welcome-select" id="btn-welcome-select">
+                        <i class="fa-solid fa-folder-plus"></i>
+                        <span>Select Music Folder</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: SCANNING PROGRESS BAR & PERCENTAGE -->
+            <div class="welcome-step-content" id="welcome-step-scanning" style="display: none;">
+                <div class="welcome-scanning-icon-wrapper">
+                    <i class="fa-solid fa-arrows-rotate fa-spin"></i>
+                </div>
+                <h2 class="welcome-scanning-heading">Scanning Music Library</h2>
+                <div class="welcome-percent-display" id="welcome-percent-display">0%</div>
+
+                <div class="welcome-bar-track">
+                    <div class="welcome-bar-fill" id="welcome-bar-fill" style="width: 0%;"></div>
+                </div>
+
+                <div class="welcome-scan-status">
+                    <div id="welcome-scan-status-text">Scanning audio files...</div>
+                    <div id="welcome-scan-file-name" class="welcome-file-preview"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="melosik-app" id="melosik-app-root">
+        
+        <!-- TOP NAVIGATION & SEARCH HEADER -->
+        <header class="melosik-header">
+            <div class="header-left">
+                <div class="glass-brand-header">
+                    <div class="glass-brand-icon">
+                        <i class="fa-solid fa-compact-disc"></i>
+                    </div>
+                    <div class="glass-brand-text">
+                        <span class="glass-brand-name">Melosik Pro</span>
+                        <span class="glass-brand-sub">Audio Studio</span>
+                    </div>
+                    <button class="sidebar-toggle-btn" id="btn-toggle-sidebar" title="Collapse Sidebar" aria-label="Toggle Sidebar">
+                        <i class="fa-solid fa-compact-disc sidebar-collapsed-logo" aria-hidden="true"></i>
+                        <svg class="sidebar-panel-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                            <line x1="9" y1="3" x2="9" y2="21"></line>
+                        </svg>
+                    </button>
+                </div>
+                <input type="file" id="folder-input" webkitdirectory directory multiple style="display: none;">
+                <input type="file" id="file-input" multiple accept="audio/*" style="display: none;">
+                <input type="file" id="lyrics-file-input" accept=".lrc,.txt" style="display: none;">
+            </div>
+
+            <!-- CENTER TABS -->
+            <nav class="top-nav-tabs">
+                <button class="top-tab" data-tab="home" title="Home">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Home</span>
+                </button>
+                <button class="top-tab active" data-tab="songs" title="Songs">
+                    <i class="fa-solid fa-music"></i>
+                    <span>Songs</span>
+                    <div class="active-indicator"></div>
+                </button>
+                <button class="top-tab" data-tab="artists" title="Artists">
+                    <i class="fa-solid fa-user-group"></i>
+                    <span>Artists</span>
+                </button>
+                <button class="top-tab" data-tab="albums" title="Albums">
+                    <i class="fa-solid fa-compact-disc"></i>
+                    <span>Albums</span>
+                </button>
+                <button class="top-tab" data-tab="playlists" title="Playlists">
+                    <i class="fa-solid fa-list-ul"></i>
+                    <span>Playlists</span>
+                </button>
+                <button class="top-tab" data-tab="favorites" title="Favorites">
+                    <i class="fa-solid fa-heart"></i>
+                    <span>Favorites</span>
+                </button>
+                <button class="top-tab" data-tab="history" title="History">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>History</span>
+                </button>
+            </nav>
+
+            <!-- RIGHT SEARCH & SETTINGS -->
+            <div class="header-right">
+                <div class="header-search-pill">
+                    <input type="text" id="search-input" placeholder="Search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <button class="icon-gear-btn" id="btn-settings" title="Settings">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN BODY WITH SIDEBAR OR CONTENT -->
+        <div class="app-body">
+            
+            <main class="melosik-main">
+                
+                <!-- AUTO-UPDATE TOP BANNER (Hidden unless a newer version is available) -->
+                <div class="update-top-banner" id="update-banner" style="display: none;">
+                    <div class="update-banner-left">
+                        <div class="update-banner-icon">
+                            <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                        </div>
+                        <div class="update-banner-text">
+                            <div class="update-banner-headline">
+                                <span>Update Available</span>
+                                <span class="update-version-pill" id="update-banner-version">v2.1.0</span>
+                            </div>
+                            <div class="update-banner-summary" id="update-banner-summary">A new version of Melosik Pro is ready.</div>
+                        </div>
+                    </div>
+                    <div class="update-banner-actions">
+                        <button class="update-btn-details" id="btn-update-details" type="button">
+                            <i class="fa-solid fa-circle-info"></i> Details
+                        </button>
+                        <button class="update-btn-install" id="btn-update-install" type="button">
+                            <i class="fa-solid fa-download"></i> Update
+                        </button>
+                        <button class="update-btn-dismiss" id="btn-update-dismiss" type="button" title="Dismiss">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="update-progress-track" id="update-progress-track" style="display: none;">
+                        <div class="update-progress-fill" id="update-progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- APPLE GLASS VIEW HEADER -->
+                <div class="glass-view-header" id="glass-view-header">
+                    <div class="glass-view-title-group">
+                        <span class="glass-view-kicker" id="glass-view-kicker">LIBRARY</span>
+                        <h1 class="glass-view-title" id="glass-view-title">Songs</h1>
+                    </div>
+                </div>
+
+                <!-- ACTION / FILTER BAR -->
+                <div class="action-filter-bar">
+                    <div class="action-left">
+                        <button class="pill-icon-btn" id="btn-refresh" title="Refresh Library">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                        <button class="pill-btn-shuffle" id="btn-shuffle-all">
+                            <i class="fa-solid fa-shuffle"></i>
+                            <span>SHUFFLE ALL - <span id="total-songs-count">0</span></span>
+                        </button>
+                    </div>
+
+                    <div class="action-right">
+                        <i class="fa-solid fa-filter filter-icon"></i>
+                        
+                        <div class="melosik-dropdown custom-dd-wrap" id="sort-dd-wrap">
+                            <select id="sort-select">
+                                <option value="added">BY FILE DATE</option>
+                                <option value="title">BY TITLE</option>
+                                <option value="artist">BY ARTIST</option>
+                                <option value="album">BY ALBUM</option>
+                                <option value="year">BY YEAR</option>
+                                <option value="duration">BY LENGTH</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down"></i>
+                            <button type="button" class="custom-dd-trigger" id="sort-dd-trigger">
+                                <span id="sort-dd-label">BY FILE DATE</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="custom-dd-menu" id="sort-dd-menu" style="display: none;"></div>
+                        </div>
+
+                        <div class="melosik-dropdown custom-dd-wrap" id="genre-dd-wrap">
+                            <select id="genre-select">
+                                <option value="all">All Genres</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down"></i>
+                            <button type="button" class="custom-dd-trigger" id="genre-dd-trigger">
+                                <span id="genre-dd-label">All Genres</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="custom-dd-menu" id="genre-dd-menu" style="display: none;"></div>
+                        </div>
+
+                        <button class="pill-icon-btn" id="btn-sort-order" title="Sort Direction">
+                            <i class="fa-solid fa-arrow-down-up-across-line"></i>
+                        </button>
+                        <button class="pill-icon-btn" id="btn-view-toggle" title="View Options">
+                            <i class="fa-solid fa-sliders"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TABLE HEADER COLUMNS -->
+                <div class="table-columns-header">
+                    <div class="col-head col-title">TITLE</div>
+                    <div class="col-head col-artist">ARTIST</div>
+                    <div class="col-head col-album">ALBUM</div>
+                    <div class="col-head col-year">YEAR</div>
+                    <div class="col-head col-length">LENGTH</div>
+                    <div class="col-head col-fav"><i class="fa-solid fa-heart"></i></div>
+                    <div class="col-head col-genre">GENRE</div>
+                </div>
+                <!-- SONGS CARD LIST -->
+                <div class="songs-scroll-container">
+                    <div class="songs-rows-list" id="songs-rows-list">
+                        <!-- Dynamically populated rows -->
+                    </div>
+
+                    <!-- EMPTY STATE -->
+                    <div class="empty-melosik-state" id="empty-state" style="display: none;">
+                        <i class="fa-solid fa-folder-open empty-icon"></i>
+                        <h3>No Songs Found</h3>
+                        <p>Click <b>Settings</b> then <b>Choose Music Folder</b> to load your music library</p>
+                        <button class="btn-import-primary" id="btn-empty-select">
+                            <i class="fa-solid fa-folder-plus"></i>
+                            <span>Select Music Folder Now</span>
+                        </button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- RIGHT SIDEBAR: LYRICS -->
+            <aside class="lyrics-right-sidebar" id="lyrics-sidebar">
+                <div class="lyrics-sidebar-header">
+                    <h3><i class="fa-solid fa-quote-right"></i> Lyrics</h3>
+                    <div style="display: flex; gap: 6px;">
+                        <button class="icon-btn-sm" id="btn-import-lyrics-file-sidebar" title="Select Lyrics File (.lrc / .txt)">
+                            <i class="fa-solid fa-file-arrow-up"></i>
+                        </button>
+                        <button class="icon-btn-sm" id="btn-edit-lyrics-trigger" title="Edit Lyrics Manually">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="lyrics-scroll-body" id="lyrics-display">
+                    <div class="no-lyrics-msg">
+                        <i class="fa-solid fa-microphone-lines"></i>
+                        <p>No stored lyrics for this song</p>
+                        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px; width: 100%;">
+                            <button class="btn-secondary-sm" id="btn-import-lrc-no-lyrics">
+                                <i class="fa-solid fa-file-arrow-up"></i>
+                                <span>Select Lyrics File (.lrc / .txt)</span>
+                            </button>
+                            <button class="btn-secondary-sm" id="btn-add-lyric-prompt">
+                                <i class="fa-solid fa-pen"></i>
+                                <span>Write Lyrics Manually</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- BOTTOM MELOSIK PLAYER BAR -->
+        <footer class="melosik-player-bar">
+            
+            <!-- LEFT: TRACK COVER & METADATA -->
+            <div class="player-left-meta">
+                <div class="player-cover-box">
+                    <img src="" id="player-art" alt="Cover" style="display: none;">
+                    <div class="cover-placeholder" id="player-art-placeholder">
+                        <i class="fa-solid fa-music"></i>
+                    </div>
+                </div>
+                <div class="player-meta-text">
+                    <div class="row-title-wrapper player-title-wrapper" id="player-title-box">
+                        <h4 id="player-title" class="row-title-text player-title-text">Select a song to play</h4>
+                    </div>
+                    <div class="row-title-wrapper player-artist-wrapper" id="player-artist-box">
+                        <span id="player-artist" class="row-title-text player-artist-text">Unknown Artist</span>
+                    </div>
+                    <span id="player-album" class="player-album-text">Unknown Album</span>
+                </div>
+            </div>
+
+            <!-- CENTER: CONTROLS & TIMELINE -->
+            <div class="player-center-controls">
+                <div class="center-buttons-row">
+                    <button class="cyan-circle-btn" id="btn-shuffle" title="Shuffle Mode">
+                        <i class="fa-solid fa-shuffle"></i>
+                    </button>
+
+                    <button class="player-btn-icon" id="btn-prev" title="Previous">
+                        <i class="fa-solid fa-backward-step"></i>
+                    </button>
+                    
+                    <button class="player-play-circle" id="btn-play-pause" title="Play / Pause">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>
+                    </button>
+
+                    <button class="player-btn-icon" id="btn-next" title="Next">
+                        <i class="fa-solid fa-forward-step"></i>
+                    </button>
+
+                    <button class="player-btn-icon" id="btn-repeat" title="Repeat Mode">
+                        <i class="fa-solid fa-repeat"></i>
+                    </button>
+                </div>
+
+                <div class="timeline-row">
+                    <span class="time-code" id="current-time">00:00</span>
+                    <div class="seek-bar-track" id="progress-container">
+                        <div class="seek-bar-fill" id="progress-fill">
+                            <canvas id="seek-wave-canvas" class="seek-wave-canvas" aria-hidden="true"></canvas>
+                        </div>
+                        <div class="seek-bar-handle" id="progress-handle"></div>
+                    </div>
+                    <span class="time-code" id="duration-time">00:00</span>
+                </div>
+            </div>
+
+            <!-- RIGHT: UTILITIES & LYRICS TOGGLE -->
+            <div class="player-right-actions">
+                <button class="action-icon-btn" id="player-fav-btn" title="Favorite">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+                <button class="action-icon-btn" id="btn-queue" title="Queue">
+                    <i class="fa-solid fa-list-ol"></i>
+                    <span id="queue-badge" class="queue-badge" style="display: none;"></span>
+                </button>
+                <button class="action-icon-btn active" id="btn-toggle-lyrics" title="Toggle Lyrics Sidebar">
+                    <i class="fa-solid fa-music"></i>
+                </button>
+                <button class="action-icon-btn" id="btn-fullscreen-toggle" title="Fullscreen Lyrics">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+                <div class="volume-pop-wrapper">
+                    <button class="action-icon-btn" id="btn-volume" title="Volume & Boost (Up to 200%)">
+                        <i class="fa-solid fa-volume-high" id="btn-volume-icon"></i>
+                        <span id="volume-boost-badge" class="volume-boost-badge" style="display: none;"></span>
+                    </button>
+                    <div class="popup-menu volume-popup" id="volume-popup" style="display: none;">
+                        <div class="volume-popup-header">
+                            <span class="popup-title"><i class="fa-solid fa-sliders"></i> Volume</span>
+                            <span id="bar-volume-value" class="volume-popup-val">80%</span>
+                        </div>
+                        <div class="volume-slider-box">
+                            <input type="range" id="bar-volume-slider" min="0" max="2" step="0.01" value="0.8">
+                            <div class="volume-slider-ticks">
+                                <span>0%</span>
+                                <span class="tick-100">100%</span>
+                                <span class="tick-boost">200% 🔥</span>
+                            </div>
+                        </div>
+                        <div class="volume-presets-row">
+                            <button type="button" class="vol-preset-btn" data-vol="0">Mute</button>
+                            <button type="button" class="vol-preset-btn" data-vol="0.5">50%</button>
+                            <button type="button" class="vol-preset-btn" data-vol="1.0">100%</button>
+                            <button type="button" class="vol-preset-btn vol-boost-btn" data-vol="1.5">150% 🔥</button>
+                            <button type="button" class="vol-preset-btn vol-boost-btn" data-vol="2.0">200% 🔥</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="sleep-pop-wrapper">
+                    <button class="action-icon-btn" id="btn-sleep-timer" title="Sleep Timer">
+                        <i class="fa-regular fa-clock"></i>
+                        <span id="sleep-badge" class="sleep-badge" style="display: none;"></span>
+                    </button>
+                    <div class="popup-menu" id="sleep-timer-popup" style="display: none;">
+                        <div class="popup-title">Sleep Timer</div>
+                        <div class="popup-status" id="sleep-timer-status">No timer active</div>
+                        <button data-min="5"><i class="fa-regular fa-clock"></i> 5 minutes</button>
+                        <button data-min="10"><i class="fa-regular fa-clock"></i> 10 minutes</button>
+                        <button data-min="15"><i class="fa-regular fa-clock"></i> 15 minutes</button>
+                        <button data-min="30"><i class="fa-regular fa-clock"></i> 30 minutes</button>
+                        <button data-min="60"><i class="fa-regular fa-clock"></i> 1 hour</button>
+                        <button data-mode="end"><i class="fa-solid fa-forward-step"></i> End of song</button>
+                        <button data-mode="off" class="popup-danger"><i class="fa-solid fa-ban"></i> Turn Off</button>
+                    </div>
+                </div>
+            </div>
+
+        </footer>
+    </div>
+
+    <!-- QUEUE PANEL: UP NEXT SONGS WITH DRAG & DROP REORDERING -->
+    <div class="queue-panel" id="queue-panel" style="display: none;">
+        <div class="queue-panel-header">
+            <div class="queue-header-title-wrap">
+                <h3><i class="fa-solid fa-list-ol"></i> Queue</h3>
+                <span id="queue-count" class="queue-count-meta"></span>
+            </div>
+            <div class="queue-header-actions">
+                <button class="icon-btn-sm" id="btn-shuffle-queue" title="Shuffle Upcoming Queue">
+                    <i class="fa-solid fa-shuffle"></i>
+                </button>
+                <button class="icon-btn-sm" id="btn-clear-queue" title="Clear queued songs">
+                    <i class="fa-solid fa-broom"></i>
+                </button>
+                <button class="icon-btn-sm" id="btn-close-queue" title="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        <div class="queue-now-playing" id="queue-now-playing" style="display: none;"></div>
+        <div class="queue-search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="queue-search-input" placeholder="Filter queue...">
+        </div>
+        <div class="queue-hint">
+            <i class="fa-solid fa-grip-vertical"></i> Drag cards to reorder — songs in "Up Next" play first
+        </div>
+        <div class="queue-list" id="queue-list"></div>
+    </div>
+
+    <!-- FULLSCREEN IMMERSIVE 5-LINE LYRICS OVERLAY -->
+    <div class="fullscreen-lyrics-overlay" id="fullscreen-overlay" style="display: none;">
+        <!-- Dynamic Color Gradient Blur Canvas Background -->
+        <div class="fs-bg-blur" id="fs-bg-blur"></div>
+        <div class="fs-bg-overlay"></div>
+
+        <!-- Exit Fullscreen Top Right (Icon Only) -->
+        <div class="fs-top-bar">
+            <button class="fs-exit-circle-btn" id="btn-exit-fullscreen" title="Exit Fullscreen (Esc)">
+                <i class="fa-solid fa-compress"></i>
+            </button>
+        </div>
+
+        <!-- CENTER FOCUSED LYRICS DISPLAY WITH SMOOTH SLIDE -->
+        <div class="fs-center-lyrics-box">
+            <div class="fs-5line-wrapper" id="fs-5line-wrapper">
+                <!-- All lyrics lines are populated here for true smooth vertical sliding -->
+            </div>
+        </div>
+
+        <!-- BOTTOM LEFT CARDS STACK (NEXT SONG ABOVE CURRENT SONG) -->
+        <div class="fs-bottom-left-stack">
+            <!-- NEXT SONG PREVIEW CARD (DIRECTLY ABOVE CURRENT SONG CARD) -->
+            <div class="fs-next-track-card" id="fs-next-track-card">
+                <div class="fs-next-badge">
+                    <i class="fa-solid fa-forward-step"></i>
+                    <span>Next Song</span>
+                </div>
+                <div class="fs-next-body">
+                    <div class="fs-next-cover-box">
+                        <img src="" id="fs-next-cover-art" alt="Cover" style="display: none;">
+                        <div class="fs-next-placeholder" id="fs-next-cover-placeholder">
+                            <i class="fa-solid fa-music"></i>
+                        </div>
+                    </div>
+                    <div class="fs-next-meta">
+                        <div class="row-title-wrapper fs-next-title-wrapper" id="fs-next-title-box">
+                            <h4 id="fs-next-song-title" class="row-title-text fs-next-title-text">Next Song</h4>
+                        </div>
+                        <div class="row-title-wrapper fs-next-artist-wrapper" id="fs-next-artist-box">
+                            <p id="fs-next-song-artist" class="row-title-text fs-next-artist-text">Artist Name</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CURRENT SONG CARD WITH HOVER POPUP CONTROLS & SYNC TOGGLE -->
+            <div class="fs-bottom-left-card" id="fs-bottom-left-card">
+                <div class="fs-cover-box">
+                    <img src="" id="fs-cover-art" alt="Cover" style="display: none;">
+                    <div class="fs-cover-placeholder" id="fs-cover-placeholder">
+                        <i class="fa-solid fa-music"></i>
+                    </div>
+                </div>
+
+                <div class="fs-info-and-controls">
+                    <div class="fs-meta-info">
+                        <div class="row-title-wrapper fs-title-wrapper" id="fs-song-title-box">
+                            <h2 id="fs-song-title" class="row-title-text fs-song-title-text">Song Title</h2>
+                        </div>
+                        <div class="row-title-wrapper fs-artist-wrapper" id="fs-song-artist-box">
+                            <p id="fs-song-artist" class="row-title-text fs-song-artist-text">Artist Name</p>
+                        </div>
+                    </div>
+
+                    <!-- HOVER CONTROLS PANEL (SLIDES OPEN ON HOVER) -->
+                    <div class="fs-hover-controls-panel" id="fs-hover-controls-panel">
+                        <div class="fs-hover-timeline">
+                            <span id="fs-hover-current-time">00:00</span>
+                            <div class="fs-hover-progress-bg" id="fs-hover-progress-container">
+                                <div class="fs-hover-progress-fill" id="fs-hover-progress-fill"></div>
+                            </div>
+                            <span id="fs-hover-duration-time">00:00</span>
+                        </div>
+                        <div class="fs-hover-buttons">
+                            <button class="fs-hover-btn" id="fs-hover-btn-prev" title="Previous"><i class="fa-solid fa-backward-step"></i></button>
+                            <button class="fs-hover-play-circle" id="fs-hover-btn-play-pause" title="Play / Pause"><i class="fa-solid fa-play"></i></button>
+                            <button class="fs-hover-btn" id="fs-hover-btn-next" title="Next"><i class="fa-solid fa-forward-step"></i></button>
+                            <button class="fs-hover-btn fs-sync-icon-btn active" id="btn-toggle-fs-sync" title="Toggle Lyrics Sync"><i class="fa-solid fa-arrows-rotate"></i></button>
+                            <button class="fs-hover-btn fs-sync-icon-btn fs-shuffle-btn" id="btn-fs-shuffle" title="Shuffle Mode"><i class="fa-solid fa-shuffle"></i></button>
+                            <button class="fs-hover-btn fs-edit-lyrics-pill-btn" id="btn-fs-edit-lyrics" title="تعديل كلمات الأغنية">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                <span>تعديل كلمات الأغنية</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FLOATING LYRICS TIMING EDITOR BAR -->
+        <div class="fs-lyrics-editor-bar" id="fs-lyrics-editor-bar" style="display: none;">
+            <div class="fs-edit-bar-info">
+                <div class="fs-edit-badge">
+                    <span class="fs-edit-dot"></span>
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>تعديل توقيت الكلمات</span>
+                </div>
+                <span class="fs-edit-hint">اضغط على أي سطر لتسجيل توقيته في اللحظة الحالية للأغنية</span>
+            </div>
+            <div class="fs-edit-bar-actions">
+                <button class="fs-edit-btn fs-edit-preview-btn" id="btn-fs-lyrics-preview" title="معاينة مزامنة الكلمات بالتواقيت المحددة">
+                    <i class="fa-solid fa-play"></i>
+                    <span>تجريبي</span>
+                </button>
+                <button class="fs-edit-btn fs-edit-save-btn" id="btn-fs-lyrics-save" title="حفظ التواقيت في ملف الأغنية">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>حفظ</span>
+                </button>
+                <button class="fs-edit-btn fs-edit-cancel-btn" id="btn-fs-lyrics-cancel" title="إلغاء التعديل">
+                    <i class="fa-solid fa-xmark"></i>
+                    <span>إلغاء</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL: ADD / EDIT LYRICS -->
+    <div class="modal-overlay" id="lyrics-modal" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-pen-to-square"></i> Add / Edit Lyrics</h3>
+                <button class="close-modal" id="close-lyrics-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="song-meta-summary">
+                    <span id="modal-song-title">Song Title</span> - <span id="modal-song-artist">Artist Name</span>
+                </div>
+                
+                <div style="margin-bottom: 14px; display: flex; gap: 10px;">
+                    <button class="btn-secondary-sm" id="btn-modal-select-file">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                        <span>Select File (.lrc / .txt)</span>
+                    </button>
+                </div>
+
+                <div class="lyrics-mode-selector">
+                    <label class="radio-option">
+                        <input type="radio" name="lyrics-type" value="plain" checked>
+                        <span>Plain Lyrics</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="lyrics-type" value="synced">
+                        <span>Synced Lyrics (.LRC)</span>
+                    </label>
+                </div>
+
+                <div class="synced-helper" id="synced-helper" style="display: none;">
+                    <p><i class="fa-solid fa-lightbulb"></i> Click <b>[Insert Current Time]</b> while listening to add timestamp <code>[mm:ss.xx]</code> before each line!</p>
+                    <button class="btn-secondary-sm" id="btn-insert-timestamp">
+                        <i class="fa-solid fa-stopwatch"></i>
+                        <span>Insert Current Time</span>
+                    </button>
+                </div>
+
+                <textarea id="lyrics-editor-input" placeholder="Type or paste lyrics here..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary-sm" id="btn-cancel-lyrics">Cancel</button>
+                <button class="btn-primary-sm" id="btn-save-lyrics">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Save Lyrics</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: FETCHED LYRICS PREVIEW (lrclib.net) -->
+    <div class="modal-overlay" id="lyrics-fetch-modal" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-cloud-arrow-down"></i> Fetched Lyrics</h3>
+                <button class="close-modal" id="close-lyrics-fetch-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="song-meta-summary" id="lyrics-fetch-song-info">Song Title - Artist Name</div>
+                <div class="lyrics-fetch-status" id="lyrics-fetch-status"></div>
+                <textarea id="lyrics-fetch-preview" placeholder="Fetched lyrics will appear here..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary-sm" id="btn-cancel-lyrics-fetch">Cancel</button>
+                <button class="btn-primary-sm" id="btn-confirm-lyrics-fetch">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Confirm & Save Lyrics</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SETTINGS -->
+    <div class="modal-overlay" id="settings-modal" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-gear"></i> Settings</h3>
+                <button class="close-modal" id="close-settings-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-tabs-bar" id="settings-tabs-bar">
+                    <button type="button" class="settings-tab-btn active" data-settings-tab="appearance">
+                        <i class="fa-solid fa-palette"></i> Appearance
+                    </button>
+                    <button type="button" class="settings-tab-btn" data-settings-tab="audio">
+                        <i class="fa-solid fa-sliders"></i> Audio &amp; Playback
+                    </button>
+                    <button type="button" class="settings-tab-btn" data-settings-tab="library">
+                        <i class="fa-solid fa-folder-open"></i> Library
+                    </button>
+                </div>
+
+                <!-- TAB 1: APPEARANCE -->
+                <div class="settings-tab-pane active" data-settings-pane="appearance">
+                    <div class="settings-theme-card">
+                        <div class="accent-picker-section" style="margin-top:0; padding-top:0; border-top:none;">
+                            <div class="accent-picker-header">
+                                <span><i class="fa-solid fa-palette" style="color:var(--dynamic-accent);margin-right:6px;"></i>Accent Color</span>
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <span id="settings-accent-hex" style="font-size:11px; opacity:0.65;">#9ca3af</span>
+                                    <button type="button" class="btn-reset-accent" id="btn-reset-accent" title="Reset to Default Gray">Reset</button>
+                                </div>
+                            </div>
+                            <div class="accent-swatches-row" id="accent-swatches-row">
+                                <button type="button" class="accent-auto-pill" id="btn-accent-auto" title="Match current song cover art automatically">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>Auto</span>
+                                </button>
+                                <button type="button" class="accent-swatch active" data-accent="#9ca3af" title="Gray (Default)" style="background:#9ca3af;"></button>
+                                <button type="button" class="accent-swatch" data-accent="#e5e7eb" title="Silver White" style="background:#e5e7eb;"></button>
+                                <button type="button" class="accent-swatch" data-accent="#60a5fa" title="Blue" style="background:#60a5fa;"></button>
+                                <button type="button" class="accent-swatch" data-accent="#34d399" title="Emerald" style="background:#34d399;"></button>
+                                <button type="button" class="accent-swatch" data-accent="#f43f5e" title="Rose" style="background:#f43f5e;"></button>
+                                <button type="button" class="accent-swatch" data-accent="#f59e0b" title="Amber" style="background:#f59e0b;"></button>
+                                <button type="button" class="accent-swatch" data-accent="#a78bfa" title="Purple" style="background:#a78bfa;"></button>
+                                <button type="button" class="accent-swatch" data-accent="#22d3ee" title="Cyan" style="background:#22d3ee;"></button>
+                                <label class="accent-custom-label" title="Pick custom color">
+                                    <input type="color" id="settings-accent-custom" value="#9ca3af">
+                                    <span>Custom</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-two-col">
+                        <div class="settings-mini-card">
+                            <div class="settings-mini-label"><i class="fa-solid fa-text-height"></i> Lyrics Font Size</div>
+                            <div class="segmented-pills" id="lyrics-size-pills">
+                                <button type="button" class="seg-pill" data-lyrics-size="sm">Small</button>
+                                <button type="button" class="seg-pill active" data-lyrics-size="md">Normal</button>
+                                <button type="button" class="seg-pill" data-lyrics-size="lg">Large</button>
+                            </div>
+                        </div>
+                        <div class="settings-mini-card">
+                            <div class="settings-mini-label"><i class="fa-solid fa-bars"></i> List Density</div>
+                            <div class="segmented-pills" id="density-pills">
+                                <button type="button" class="seg-pill active" data-density="comfortable">Comfortable</button>
+                                <button type="button" class="seg-pill" data-density="compact">Compact</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="settings-mini-card" style="margin-top: 10px;">
+                        <div class="settings-mini-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Lyrics Active Style</div>
+                        <div class="segmented-pills" id="lyrics-style-pills">
+                            <button type="button" class="seg-pill active" data-lyrics-style="box">Highlight Box</button>
+                            <button type="button" class="seg-pill" data-lyrics-style="text">Text Sweep</button>
+                            <button type="button" class="seg-pill" data-lyrics-style="karaoke">Karaoke Fill</button>
+                        </div>
+                    </div>
+                    <div class="settings-two-col" style="margin-top: 10px;">
+                        <div class="settings-mini-card">
+                            <div class="settings-mini-label"><i class="fa-solid fa-table-list"></i> Song Row Layout</div>
+                            <div class="segmented-pills" id="row-layout-pills">
+                                <button type="button" class="seg-pill active" data-row-layout="separate">Separate</button>
+                                <button type="button" class="seg-pill" data-row-layout="stacked">Stacked</button>
+                            </div>
+                        </div>
+                        <div class="settings-mini-card">
+                            <div class="settings-mini-label"><i class="fa-solid fa-align-center"></i> Fullscreen Lyrics Lines</div>
+                            <div class="segmented-pills" id="fs-lines-pills">
+                                <button type="button" class="seg-pill" data-fs-lines="3">3</button>
+                                <button type="button" class="seg-pill active" data-fs-lines="5">5</button>
+                                <button type="button" class="seg-pill" data-fs-lines="7">7</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: AUDIO & PLAYBACK -->
+                <div class="settings-tab-pane" data-settings-pane="audio">
+                    <div class="settings-mini-card" style="margin-bottom: 12px;">
+                        <div class="settings-row" style="margin-bottom:0;">
+                            <label class="settings-label" for="settings-volume">Default Volume: <b id="settings-volume-value">80%</b></label>
+                            <input type="range" id="settings-volume" min="0" max="2" step="0.01" value="0.8">
+                            <div class="volume-slider-ticks" style="margin-top: 6px;">
+                                <span>0%</span>
+                                <span class="tick-100">100% (Normal)</span>
+                                <span class="tick-boost">200% (Boost)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-mini-card" style="margin-bottom: 12px;">
+                        <div class="settings-mini-label">
+                            <i class="fa-solid fa-gauge-high"></i> Playback Speed
+                            <span id="settings-speed-val" class="settings-val-pill">1.0x</span>
+                        </div>
+                        <div class="segmented-pills" id="playback-speed-pills">
+                            <button type="button" class="seg-pill" data-speed="0.5">0.5x</button>
+                            <button type="button" class="seg-pill" data-speed="0.75">0.75x</button>
+                            <button type="button" class="seg-pill active" data-speed="1">1.0x</button>
+                            <button type="button" class="seg-pill" data-speed="1.25">1.25x</button>
+                            <button type="button" class="seg-pill" data-speed="1.5">1.5x</button>
+                            <button type="button" class="seg-pill" data-speed="2">2.0x</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-mini-card">
+                        <label class="check-row modern-toggle-row">
+                            <span class="toggle-text-wrap">
+                                <strong>Show lyrics panel on startup</strong>
+                                <small>Automatically open synced lyrics when launching Melosik Pro</small>
+                            </span>
+                            <input type="checkbox" id="settings-show-lyrics" checked>
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- TAB 3: LIBRARY & SHORTCUTS -->
+                <div class="settings-tab-pane" data-settings-pane="library">
+                    <div class="settings-folder-card">
+                        <div class="settings-folder-header">
+                            <div class="settings-folder-title">
+                                <i class="fa-solid fa-folder-tree"></i>
+                                <span>Music Folder</span>
+                            </div>
+                            <span class="settings-folder-path-display" id="settings-current-folder-path">No folder selected</span>
+                        </div>
+                        <div class="settings-folder-btns">
+                            <button class="btn-secondary-sm" id="btn-choose-folder-settings">
+                                <i class="fa-solid fa-folder-plus"></i> Choose Folder
+                            </button>
+                            <button class="btn-secondary-sm btn-danger" id="btn-clear-folder-path" title="Remove saved music folder path">
+                                <i class="fa-solid fa-folder-minus"></i> Remove Folder Path
+                            </button>
+                            <button class="btn-secondary-sm btn-danger" id="btn-clear-library" title="Clear all loaded songs from cache">
+                                <i class="fa-solid fa-broom"></i> Clear Library
+                            </button>
+                        </div>
+                    </div>
+                    <div class="settings-mini-card settings-update-card" style="margin-top: 12px;">
+                        <div class="settings-update-header">
+                            <div class="settings-mini-label" style="margin-bottom: 0;">
+                                <i class="fa-solid fa-cloud-arrow-down"></i> App Updates
+                            </div>
+                            <span class="settings-version-tag" id="settings-app-version">v2.0.0</span>
+                        </div>
+                        <div class="settings-update-sources">
+                            Checks: <code>192.168.1.14:1245</code> → <code>10.8.0.1:1245</code> → Public IP
+                        </div>
+                        <div class="settings-update-row">
+                            <input type="text" id="settings-public-update-url" class="settings-update-input" placeholder="Public IP or URL (e.g. 123.45.67.89:1245)" autocomplete="off">
+                            <button class="btn-secondary-sm" id="btn-check-updates-now" type="button">
+                                <i class="fa-solid fa-rotate"></i> Check Now
+                            </button>
+                        </div>
+                        <div class="settings-update-status" id="settings-update-status"></div>
+                    </div>
+                    <div class="settings-mini-card" style="margin-top: 12px;">
+                        <div class="settings-mini-label"><i class="fa-solid fa-keyboard"></i> Keyboard Shortcuts</div>
+                        <div class="shortcuts-grid">
+                            <div class="shortcut-item"><kbd>Space</kbd><span>Play / Pause</span></div>
+                            <div class="shortcut-item"><kbd>←</kbd><kbd>→</kbd><span>Prev / Next</span></div>
+                            <div class="shortcut-item"><kbd>↑</kbd><kbd>↓</kbd><span>Lyrics Line</span></div>
+                            <div class="shortcut-item"><kbd>F</kbd><span>Fullscreen</span></div>
+                            <div class="shortcut-item"><kbd>M</kbd><span>Mute</span></div>
+                            <div class="shortcut-item"><kbd>L</kbd><span>Lyrics Panel</span></div>
+                            <div class="shortcut-item"><kbd>R</kbd><span>Repeat</span></div>
+                            <div class="shortcut-item"><kbd>S</kbd><span>Shuffle</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary-sm" id="btn-close-settings">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: UPDATE DETAILS (Concise English Release Notes) -->
+    <div class="modal-overlay" id="update-details-modal" style="display: none;">
+        <div class="modal-card update-details-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-sparkles"></i> Update Details</h3>
+                <button class="close-modal" id="close-update-modal" title="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="update-meta-strip">
+                    <span class="update-meta-ver" id="update-modal-versions">v2.0.0 → v2.1.0</span>
+                    <span class="update-meta-chip" id="update-modal-date" style="display: none;"></span>
+                    <span class="update-meta-chip" id="update-modal-size" style="display: none;"></span>
+                    <span class="update-meta-chip" id="update-modal-source" style="display: none;"></span>
+                </div>
+                <p class="update-modal-summary" id="update-modal-summary"></p>
+                <ul class="update-highlights-list" id="update-highlights-list"></ul>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary-sm" id="btn-close-update-modal" type="button">Later</button>
+                <button class="btn-primary-sm" id="btn-update-modal-install" type="button">
+                    <i class="fa-solid fa-download"></i> Update Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD TO PLAYLIST -->
+    <div class="modal-overlay" id="playlist-modal" style="display: none;">
+        <div class="modal-card playlist-modal-card">
+            <div class="modal-header playlist-modal-header">
+                <div class="modal-header-title">
+                    <div class="modal-header-badge">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <h3>Add to Playlist</h3>
+                        <p class="modal-header-sub" id="playlist-modal-song-info">Select a playlist or create a new one</p>
+                    </div>
+                </div>
+                <button class="close-modal" id="close-playlist-modal" title="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body playlist-modal-body">
+                <div class="new-playlist-box">
+                    <div class="new-playlist-input-wrapper">
+                        <i class="fa-solid fa-folder-plus input-icon"></i>
+                        <input type="text" id="new-playlist-name" placeholder="Create new playlist...">
+                    </div>
+                    <button class="btn-create-playlist-glow" id="btn-create-playlist">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Create & Add</span>
+                    </button>
+                </div>
+
+                <div class="playlist-picker-section-label">
+                    <span>Your Playlists</span>
+                    <span class="playlist-picker-count" id="playlist-picker-count">0</span>
+                </div>
+
+                <div class="playlist-picker-list" id="playlist-picker-list"></div>
+            </div>
+            <div class="modal-footer playlist-modal-footer">
+                <button class="btn-secondary-sm btn-modal-done" id="btn-cancel-playlist">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EDIT PLAYLIST (rename + cover image) -->
+    <div class="modal-overlay" id="edit-playlist-modal" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-pen-to-square"></i> Edit Playlist</h3>
+                <button class="close-modal" id="close-edit-playlist-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-row">
+                    <label class="settings-label" for="edit-playlist-name">Playlist Name</label>
+                    <input type="text" id="edit-playlist-name" class="playlist-modal-input" placeholder="Playlist name...">
+                </div>
+                <div class="settings-row">
+                    <label class="settings-label">Cover Image</label>
+                    <div class="edit-playlist-cover-row">
+                        <div class="edit-playlist-cover" id="edit-playlist-cover-preview">
+                            <i class="fa-solid fa-list-ul"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <button class="btn-secondary-sm" id="btn-edit-playlist-cover">
+                                <i class="fa-solid fa-image"></i> Choose Image
+                            </button>
+                            <button class="btn-secondary-sm btn-danger" id="btn-edit-playlist-remove-cover" style="display: none;">
+                                <i class="fa-solid fa-trash-can"></i> Remove Image
+                            </button>
+                        </div>
+                        <input type="file" id="edit-playlist-cover-input" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary-sm" id="btn-cancel-edit-playlist">Cancel</button>
+                <button class="btn-primary-sm" id="btn-save-edit-playlist">
+                    <i class="fa-solid fa-floppy-disk"></i> Save
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- RIGHT-CLICK CONTEXT MENU -->
+    <div class="context-menu" id="context-menu" style="display: none;"></div>
+
+    <!-- AUDIO ELEMENT -->
+    <audio id="main-audio" preload="auto" crossorigin="anonymous"></audio>
+
+    <!-- App JavaScript -->
+    <script src="shuffleManager.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "melosik-pro",
+  "version": "1.0.0",
+  "description": "Melosik Pro - Custom Music Player",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "npx electron-packager . MelosikPro --platform=win32 --arch=x64 --overwrite"
+  },
+  "keywords": [],
+  "author": "Antigravity",
+  "license": "ISC"
+}

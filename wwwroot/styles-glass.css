@@ -1,0 +1,3575 @@
+/* ==========================================================================
+   Melosik Pro — Flat Minimal Studio Theme (Zero Shadows · Zero Glow · 60fps)
+   Fixed customizable accent color (Default: Neutral Gray) · Crisp Alignment
+   ========================================================================== */
+
+:root {
+    --glass-bg-base: #0c0d10;
+    --glass-panel-bg: #13151a;
+    --glass-dock-bg: #16181e;
+    --glass-card: #1a1c23;
+    --glass-card-hover: #22252e;
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-border-strong: rgba(255, 255, 255, 0.15);
+
+    /* Fixed Accent Color — Default: Neutral Gray (customizable in Settings) */
+    --dynamic-accent: #9ca3af;
+    --dynamic-accent-rgb: 156, 163, 175;
+    --accent-contrast-text: #111318;
+
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+    --text-tertiary: #6b7280;
+
+    --sidebar-width: 232px;
+    --lyrics-width: 310px;
+    --dock-height: 88px;
+    --app-gap: 10px;
+    --radius-panel: 16px;
+    --radius-dock: 16px;
+    --radius-row: 10px;
+    --radius-card: 14px;
+
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ==========================================================================
+   KEYFRAME ANIMATIONS (Lightweight GPU transform + opacity only)
+   ========================================================================== */
+@keyframes glassViewEnter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes glassModalPop {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes glassPopupRise {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes glassFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ==========================================================================
+   BASE & FLAT MATTE BACKGROUND (Zero shadows, zero glow, zero ambient blur)
+   ========================================================================== */
+body.melosik-theme.ui-apple-glass {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Cairo', system-ui, sans-serif;
+    background-color: var(--glass-bg-base);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+}
+
+/* Remove all ambient glow / cover blur layers completely */
+body.ui-apple-glass .glass-ambient-backdrop {
+    display: none !important;
+}
+
+/* Globally ensure zero shadows and zero text glows in the redesigned UI */
+body.ui-apple-glass .melosik-app,
+body.ui-apple-glass .melosik-app *,
+body.ui-apple-glass .modal-card,
+body.ui-apple-glass .queue-panel,
+body.ui-apple-glass .popup-menu,
+body.ui-apple-glass .context-menu,
+body.ui-apple-glass .toast {
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+/* ==========================================================================
+   MASTER DESKTOP GRID (Clean 2-Row Architecture — Zero Overlap)
+   ========================================================================== */
+body.ui-apple-glass .melosik-app {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) var(--dock-height);
+    gap: var(--app-gap);
+    padding: var(--app-gap);
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    background: var(--glass-bg-base);
+    transition: grid-template-columns 0.24s var(--ease-spring);
+}
+
+/* ==========================================================================
+   LEFT SIDEBAR (transforms .melosik-header)
+   ========================================================================== */
+body.ui-apple-glass .melosik-header {
+    grid-column: 1;
+    grid-row: 1;
+    height: 100%;
+    width: 100%;
+    min-height: 0;
+    background: var(--glass-panel-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-panel);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 16px 12px 12px;
+    gap: 12px;
+    overflow: hidden;
+}
+
+body.ui-apple-glass .header-left {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+/* Brand Mark */
+body.ui-apple-glass .glass-brand-header {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 2px 4px 6px;
+}
+
+body.ui-apple-glass .glass-brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(var(--dynamic-accent-rgb), 0.16);
+    border: 1px solid rgba(var(--dynamic-accent-rgb), 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dynamic-accent);
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .glass-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+body.ui-apple-glass .glass-brand-name {
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: var(--text-primary);
+    line-height: 1.15;
+}
+
+body.ui-apple-glass .glass-brand-sub {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-top: 2px;
+}
+
+/* Sidebar Collapse / Expand Menu Button */
+body.ui-apple-glass .sidebar-toggle-btn {
+    position: relative;
+    margin-left: auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s var(--ease-spring);
+}
+
+body.ui-apple-glass .sidebar-toggle-btn .sidebar-collapsed-logo {
+    display: none;
+}
+
+body.ui-apple-glass .sidebar-toggle-btn .sidebar-panel-svg {
+    display: block;
+    transition: opacity 0.16s ease, transform 0.2s var(--ease-spring);
+}
+
+body.ui-apple-glass .sidebar-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--glass-border);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .sidebar-toggle-btn:active {
+    transform: scale(0.93);
+}
+
+/* Collapsed Sidebar (Slim Icon Rail) */
+body.ui-apple-glass.sidebar-collapsed {
+    --sidebar-width: 64px;
+}
+
+body.ui-apple-glass.sidebar-collapsed .melosik-header {
+    padding: 14px 10px 12px;
+    align-items: center;
+}
+
+body.ui-apple-glass.sidebar-collapsed .glass-brand-header {
+    justify-content: center;
+    padding: 2px 0 4px;
+    gap: 0;
+}
+
+body.ui-apple-glass.sidebar-collapsed .glass-brand-icon,
+body.ui-apple-glass.sidebar-collapsed .glass-brand-text {
+    display: none;
+}
+
+body.ui-apple-glass.sidebar-collapsed .sidebar-toggle-btn {
+    margin-left: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(var(--dynamic-accent-rgb), 0.16);
+    border-color: rgba(var(--dynamic-accent-rgb), 0.32);
+    color: var(--dynamic-accent);
+}
+
+body.ui-apple-glass.sidebar-collapsed .sidebar-toggle-btn .sidebar-collapsed-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.16s ease, transform 0.2s var(--ease-spring);
+}
+
+body.ui-apple-glass.sidebar-collapsed .sidebar-toggle-btn .sidebar-panel-svg {
+    position: absolute;
+    opacity: 0;
+    transform: scale(0.75);
+}
+
+body.ui-apple-glass.sidebar-collapsed .sidebar-toggle-btn:hover {
+    background: var(--glass-card-hover);
+    border-color: var(--glass-border-strong);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass.sidebar-collapsed .sidebar-toggle-btn:hover .sidebar-collapsed-logo {
+    opacity: 0;
+    transform: scale(0.75);
+}
+
+body.ui-apple-glass.sidebar-collapsed .sidebar-toggle-btn:hover .sidebar-panel-svg {
+    opacity: 1;
+    transform: scale(1);
+}
+
+body.ui-apple-glass.sidebar-collapsed .header-search-pill {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    cursor: pointer;
+}
+
+body.ui-apple-glass.sidebar-collapsed .header-search-pill input {
+    display: none;
+}
+
+body.ui-apple-glass.sidebar-collapsed .header-search-pill i {
+    pointer-events: auto;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+body.ui-apple-glass.sidebar-collapsed .top-nav-tabs {
+    align-items: center;
+    width: 100%;
+    padding-top: 2px;
+}
+
+body.ui-apple-glass.sidebar-collapsed .top-nav-tabs::before {
+    display: none;
+}
+
+body.ui-apple-glass.sidebar-collapsed .top-tab {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+}
+
+body.ui-apple-glass.sidebar-collapsed .top-tab span {
+    display: none;
+}
+
+body.ui-apple-glass.sidebar-collapsed .top-tab:hover {
+    transform: none;
+}
+
+body.ui-apple-glass.sidebar-collapsed .icon-gear-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+}
+
+body.ui-apple-glass.sidebar-collapsed .icon-gear-btn::after {
+    display: none;
+}
+
+body.ui-apple-glass .header-right {
+    display: contents;
+}
+
+/* FIXED Sidebar Search Bar — Single clean surface, perfectly aligned */
+body.ui-apple-glass .header-search-pill {
+    order: 2;
+    position: relative;
+    width: 100%;
+    height: 36px;
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 0 11px;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 9px;
+    transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+body.ui-apple-glass .header-search-pill:hover {
+    background: var(--glass-card-hover);
+}
+
+body.ui-apple-glass .header-search-pill:focus-within {
+    background: var(--glass-card-hover);
+    border-color: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .header-search-pill input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 12.5px;
+    color: var(--text-primary);
+    outline: none;
+    text-align: left;
+}
+
+body.ui-apple-glass .header-search-pill input:focus {
+    background: transparent !important;
+    border: none !important;
+}
+
+body.ui-apple-glass .header-search-pill input::placeholder {
+    color: var(--text-tertiary);
+}
+
+body.ui-apple-glass .header-search-pill i {
+    position: static !important;
+    right: auto !important;
+    top: auto !important;
+    transform: none !important;
+    color: var(--text-tertiary);
+    font-size: 12.5px;
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+/* Sidebar Vertical Navigation */
+body.ui-apple-glass .top-nav-tabs {
+    order: 3;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    overflow-y: auto;
+    padding-top: 4px;
+}
+
+body.ui-apple-glass .top-nav-tabs::before {
+    content: 'LIBRARY';
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    color: var(--text-tertiary);
+    padding: 4px 10px 6px;
+}
+
+body.ui-apple-glass .top-tab {
+    position: relative;
+    width: 100%;
+    height: 39px;
+    padding: 0 12px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 11px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid transparent;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.2s var(--ease-spring), border-color 0.16s ease;
+}
+
+body.ui-apple-glass .top-tab i {
+    width: 18px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-tertiary);
+    transition: color 0.16s ease, transform 0.2s var(--ease-spring);
+}
+
+body.ui-apple-glass .top-tab:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+    transform: translateX(3px);
+}
+
+body.ui-apple-glass .top-tab:active {
+    transform: translateX(2px) scale(0.98);
+}
+
+body.ui-apple-glass .top-tab:hover i {
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .top-tab.active {
+    background: rgba(var(--dynamic-accent-rgb), 0.14);
+    border-color: rgba(var(--dynamic-accent-rgb), 0.3);
+    color: var(--text-primary);
+    transform: translateX(0);
+}
+
+body.ui-apple-glass .top-tab.active i {
+    color: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .top-tab .active-indicator {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    bottom: auto;
+    width: 3px;
+    height: 18px;
+    transform: translateY(-50%);
+    border-radius: 0 3px 3px 0;
+    background: var(--dynamic-accent);
+}
+
+/* Sidebar Footer Settings Button */
+body.ui-apple-glass .icon-gear-btn {
+    order: 4;
+    margin-top: auto;
+    width: 100%;
+    height: 39px;
+    border-radius: 10px;
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.18s var(--ease-spring);
+}
+
+body.ui-apple-glass .icon-gear-btn::after {
+    content: 'Settings & Theme';
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+body.ui-apple-glass .icon-gear-btn:hover {
+    background: var(--glass-card-hover);
+    border-color: var(--glass-border-strong);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .icon-gear-btn:active {
+    transform: scale(0.98);
+}
+
+/* ==========================================================================
+   MAIN BODY & LIBRARY STAGE
+   ========================================================================== */
+body.ui-apple-glass .app-body {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    gap: var(--app-gap);
+    overflow: hidden;
+    min-width: 0;
+    min-height: 0;
+}
+
+body.ui-apple-glass .melosik-main {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    background: var(--glass-panel-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-panel);
+    padding: 18px 20px 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+body.ui-apple-glass .glass-view-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--glass-border);
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .glass-view-kicker {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--dynamic-accent);
+    margin-bottom: 2px;
+}
+
+body.ui-apple-glass .glass-view-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    color: var(--text-primary);
+    line-height: 1.1;
+}
+
+/* Action & Filter Bar */
+body.ui-apple-glass .action-filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+body.ui-apple-glass .action-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .action-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+    margin-left: auto;
+}
+
+body.ui-apple-glass .filter-icon {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    margin-right: 2px;
+}
+
+body.ui-apple-glass .pill-btn-shuffle {
+    background: var(--dynamic-accent);
+    border: 1px solid transparent;
+    color: var(--accent-contrast-text);
+    height: 34px;
+    padding: 0 15px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.35px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    gap: 7px;
+    transition: opacity 0.16s ease, transform 0.18s var(--ease-spring);
+}
+
+body.ui-apple-glass .pill-btn-shuffle:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+body.ui-apple-glass .pill-btn-shuffle:active {
+    transform: scale(0.96);
+}
+
+body.ui-apple-glass .pill-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.18s var(--ease-spring);
+}
+
+body.ui-apple-glass .pill-icon-btn:hover {
+    background: var(--glass-card-hover);
+    border-color: var(--glass-border-strong);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .pill-icon-btn:active {
+    transform: scale(0.93);
+}
+
+body.ui-apple-glass .pill-icon-btn.is-refreshing,
+body.ui-apple-glass .pill-icon-btn.is-refreshing i {
+    color: var(--dynamic-accent) !important;
+    border-color: rgba(var(--dynamic-accent-rgb), 0.45);
+    background: rgba(var(--dynamic-accent-rgb), 0.14);
+}
+
+body.ui-apple-glass .melosik-dropdown {
+    height: 34px;
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 0 10px;
+    max-width: 152px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+body.ui-apple-glass .melosik-dropdown:hover {
+    background: var(--glass-card-hover);
+    border-color: var(--glass-border-strong);
+}
+
+body.ui-apple-glass .melosik-dropdown select {
+    color: var(--text-primary);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding-right: 16px;
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.ui-apple-glass .melosik-dropdown select option {
+    background: #17181f;
+    color: #fff;
+}
+
+/* ==========================================================================
+   SONGS TABLE — CLEAN LAYOUT (No Album Column, No Delete Button in Rows)
+   ========================================================================== */
+body.ui-apple-glass .table-columns-header,
+body.ui-apple-glass .song-card-row {
+    grid-template-columns: minmax(210px, 3fr) minmax(130px, 1.8fr) 48px 56px 72px minmax(64px, 0.9fr);
+    column-gap: 14px;
+}
+
+/* Always hide Album column & Trash button in Songs rows */
+body.ui-apple-glass .col-head.col-album,
+body.ui-apple-glass .song-card-row > :nth-child(3),
+body.ui-apple-glass .song-card-row .row-action-btn.danger {
+    display: none !important;
+}
+
+body.ui-apple-glass .table-columns-header {
+    padding: 6px 14px 9px;
+    margin-bottom: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: var(--text-tertiary);
+    border-bottom: 1px solid var(--glass-border);
+    align-items: center;
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .col-head.col-year,
+body.ui-apple-glass .col-head.col-length,
+body.ui-apple-glass .col-head.col-fav {
+    text-align: center;
+}
+
+body.ui-apple-glass .songs-scroll-container {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px 2px 12px 0;
+}
+
+body.ui-apple-glass .songs-rows-list.view-animate-in {
+    animation: glassViewEnter 0.24s var(--ease-spring) both;
+}
+
+body.ui-apple-glass .songs-rows-list {
+    gap: 4px;
+}
+
+body.ui-apple-glass .song-card-row {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid transparent;
+    border-radius: var(--radius-row);
+    padding: 7px 14px;
+    height: 58px;
+    content-visibility: auto;
+    contain-intrinsic-size: 0 58px;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.14s var(--ease-snappy);
+}
+
+body.ui-apple-glass .song-card-row:hover {
+    background: var(--glass-card-hover);
+    border-color: var(--glass-border);
+}
+
+body.ui-apple-glass .song-card-row:active {
+    transform: scale(0.996);
+}
+
+body.ui-apple-glass .song-card-row.playing {
+    background: rgba(var(--dynamic-accent-rgb), 0.14);
+    border-color: rgba(var(--dynamic-accent-rgb), 0.34);
+}
+
+body.ui-apple-glass .song-card-row.playing .highlight-text {
+    color: var(--text-primary) !important;
+    font-weight: 600;
+}
+
+body.ui-apple-glass .song-card-row.playing .row-title-text.highlight-text {
+    color: var(--dynamic-accent) !important;
+}
+
+body.ui-apple-glass .title-cell {
+    gap: 11px;
+    min-width: 0;
+}
+
+body.ui-apple-glass .row-title-stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    flex: 1;
+}
+
+body.ui-apple-glass .row-sub-line {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin-top: 2px;
+}
+
+body.ui-apple-glass .row-sub-line.has-meta-match {
+    display: flex;
+}
+
+body.ui-apple-glass .row-sub-artist {
+    display: none;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.25;
+    min-width: 0;
+    flex: 0 1 auto;
+}
+
+/* Search Match Highlight & Hidden-Field Metadata Badge */
+body.ui-apple-glass mark.search-hl {
+    background: rgba(var(--dynamic-accent-rgb), 0.28);
+    color: var(--text-primary);
+    border-radius: 4px;
+    padding: 0 2px;
+    font-weight: 700;
+}
+
+body.ui-apple-glass .row-search-meta-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    max-width: 240px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: rgba(var(--dynamic-accent-rgb), 0.12);
+    border: 1px solid rgba(var(--dynamic-accent-rgb), 0.26);
+    color: var(--text-secondary);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    flex-shrink: 1;
+}
+
+body.ui-apple-glass .row-search-meta-badge i {
+    font-size: 9.5px;
+    color: var(--dynamic-accent);
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .row-search-meta-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+/* Stacked Song Row Layout: Artist directly under Title, Artist column hidden */
+body.ui-apple-glass.row-layout-stacked .row-sub-line {
+    display: flex;
+}
+
+body.ui-apple-glass.row-layout-stacked .row-sub-artist {
+    display: block;
+}
+
+body.ui-apple-glass.row-layout-stacked .col-head.col-artist,
+body.ui-apple-glass.row-layout-stacked .song-card-row > :nth-child(2) {
+    display: none !important;
+}
+
+body.ui-apple-glass.row-layout-stacked .table-columns-header,
+body.ui-apple-glass.row-layout-stacked .song-card-row {
+    grid-template-columns: minmax(240px, 1fr) 48px 58px 72px minmax(64px, 0.35fr);
+}
+
+@media (max-width: 1320px) {
+    body.ui-apple-glass.row-layout-stacked .table-columns-header,
+    body.ui-apple-glass.row-layout-stacked .song-card-row {
+        grid-template-columns: minmax(220px, 1fr) 58px 72px;
+    }
+}
+
+body.ui-apple-glass.row-layout-stacked.ui-compact-rows .song-card-row {
+    height: 50px;
+    contain-intrinsic-size: 0 50px;
+}
+
+body.ui-apple-glass.row-layout-stacked.ui-compact-rows .row-sub-artist {
+    font-size: 10.5px;
+    margin-top: 1px;
+}
+
+body.ui-apple-glass .row-cover-art,
+body.ui-apple-glass .row-cover-placeholder {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .row-cover-placeholder {
+    background: var(--glass-card);
+    color: var(--text-tertiary);
+}
+
+body.ui-apple-glass .row-title-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.ui-apple-glass .cell-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+body.ui-apple-glass .song-card-row > .cell-text:nth-child(4),
+body.ui-apple-glass .song-card-row > .cell-text:nth-child(5) {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+body.ui-apple-glass .col-actions-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+}
+
+body.ui-apple-glass .row-action-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    color: var(--text-tertiary);
+    transition: background 0.14s ease, color 0.14s ease, transform 0.16s var(--ease-spring);
+}
+
+body.ui-apple-glass .row-action-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    transform: scale(1.08);
+}
+
+body.ui-apple-glass .row-action-btn:active {
+    transform: scale(0.92);
+}
+
+body.ui-apple-glass .row-action-btn.active {
+    color: var(--dynamic-accent);
+}
+
+@media (max-width: 1320px) {
+    body.ui-apple-glass .table-columns-header,
+    body.ui-apple-glass .song-card-row {
+        grid-template-columns: minmax(200px, 3fr) minmax(130px, 1.8fr) 56px 72px;
+    }
+    body.ui-apple-glass .col-head.col-year,
+    body.ui-apple-glass .col-head.col-genre,
+    body.ui-apple-glass .song-card-row > :nth-child(4),
+    body.ui-apple-glass .song-card-row > :nth-child(7) {
+        display: none;
+    }
+}
+
+@media (max-width: 1020px) {
+    body.ui-apple-glass .table-columns-header,
+    body.ui-apple-glass .song-card-row {
+        grid-template-columns: minmax(180px, 2.8fr) minmax(115px, 1.6fr) 54px 68px;
+    }
+}
+
+/* ==========================================================================
+   HOME DASHBOARD & ARTISTS / ALBUMS / PLAYLISTS CARDS
+   ========================================================================== */
+body.ui-apple-glass .home-dashboard {
+    gap: 16px;
+    padding-top: 2px;
+}
+
+body.ui-apple-glass .stat-card {
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-card);
+    padding: 16px 14px;
+    transition: transform 0.2s var(--ease-spring), background 0.16s ease, border-color 0.16s ease;
+}
+
+body.ui-apple-glass .stat-card:hover {
+    background: var(--glass-card-hover);
+    border-color: var(--glass-border-strong);
+    transform: translateY(-2px);
+}
+
+body.ui-apple-glass .stat-card i {
+    color: var(--dynamic-accent);
+    font-size: 17px;
+}
+
+body.ui-apple-glass .stat-num {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+body.ui-apple-glass .home-card {
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 15px;
+    padding: 16px;
+}
+
+body.ui-apple-glass .home-card.continue-card {
+    background: rgba(var(--dynamic-accent-rgb), 0.1);
+    border-color: rgba(var(--dynamic-accent-rgb), 0.26);
+}
+
+body.ui-apple-glass .home-card-title i {
+    color: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .continue-cover,
+body.ui-apple-glass .recent-cover {
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+}
+
+body.ui-apple-glass .recent-row {
+    border-radius: 10px;
+    padding: 8px 10px;
+    transition: background 0.15s ease, transform 0.18s var(--ease-spring);
+}
+
+body.ui-apple-glass .recent-row:hover {
+    background: var(--glass-card-hover);
+    transform: translateX(3px);
+}
+
+body.ui-apple-glass .tab-grid {
+    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+}
+
+body.ui-apple-glass .group-card,
+body.ui-apple-glass .playlist-card {
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 12px;
+    transition: transform 0.2s var(--ease-spring), background 0.16s ease, border-color 0.16s ease;
+}
+
+body.ui-apple-glass .group-card:hover,
+body.ui-apple-glass .playlist-card:hover {
+    background: var(--glass-card-hover);
+    border-color: var(--glass-border-strong);
+    transform: translateY(-3px);
+}
+
+body.ui-apple-glass .group-card:active,
+body.ui-apple-glass .playlist-card:active {
+    transform: scale(0.985);
+}
+
+body.ui-apple-glass .group-cover,
+body.ui-apple-glass .playlist-cover {
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+}
+
+body.ui-apple-glass .playlist-count {
+    background: #111318;
+    border: 1px solid var(--glass-border-strong);
+    border-radius: 999px;
+}
+
+body.ui-apple-glass .new-playlist-row.wide {
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 13px;
+    padding: 9px 11px;
+}
+
+body.ui-apple-glass .new-playlist-row.wide input {
+    background: var(--glass-panel-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 9px;
+}
+
+body.ui-apple-glass .btn-primary-sm,
+body.ui-apple-glass .btn-import-primary {
+    background: var(--dynamic-accent);
+    color: var(--accent-contrast-text);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-weight: 700;
+    transition: opacity 0.15s ease, transform 0.18s var(--ease-spring);
+}
+
+body.ui-apple-glass .btn-primary-sm:hover,
+body.ui-apple-glass .btn-import-primary:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+body.ui-apple-glass .btn-primary-sm:active,
+body.ui-apple-glass .btn-import-primary:active {
+    transform: scale(0.97);
+}
+
+body.ui-apple-glass .btn-secondary-sm {
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    color: var(--text-primary);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.18s var(--ease-spring);
+}
+
+body.ui-apple-glass .btn-secondary-sm:hover {
+    background: var(--glass-card-hover);
+    border-color: var(--glass-border-strong);
+}
+
+body.ui-apple-glass .btn-secondary-sm:active {
+    transform: scale(0.97);
+}
+
+/* ==========================================================================
+   RIGHT LYRICS SIDEBAR
+   ========================================================================== */
+body.ui-apple-glass .lyrics-right-sidebar {
+    width: var(--lyrics-width);
+    flex-shrink: 0;
+    min-height: 0;
+    background: var(--glass-panel-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-panel);
+    padding: 18px 16px 14px;
+    animation: glassViewEnter 0.22s var(--ease-spring) both;
+}
+
+body.ui-apple-glass .lyrics-sidebar-header {
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+}
+
+body.ui-apple-glass .lyrics-sidebar-header h3 {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+
+body.ui-apple-glass .lyrics-sidebar-header h3 i {
+    color: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .icon-btn-sm {
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 9px;
+    color: var(--text-secondary);
+    transition: background 0.15s ease, color 0.15s ease, transform 0.16s var(--ease-spring);
+}
+
+body.ui-apple-glass .icon-btn-sm:hover {
+    background: var(--glass-card-hover);
+    color: var(--text-primary);
+    transform: scale(1.06);
+}
+
+@keyframes lyricLineActivate {
+    0% {
+        opacity: 0.55;
+        transform: translateY(5px) scale(0.985);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+body.ui-apple-glass .lyrics-scroll-body {
+    padding: 10px 4px 28px;
+    scroll-behavior: smooth;
+}
+
+body.ui-apple-glass .lyric-line {
+    font-family: 'Plus Jakarta Sans', 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15.5px;
+    line-height: 1.48;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: rgba(243, 244, 246, 0.34);
+    padding: 9px 13px;
+    margin: 3px 0;
+    border-radius: 10px;
+    border-left: 2.5px solid transparent;
+    transform: translate3d(0, 0, 0) scale(0.985);
+    transform-origin: left center;
+    transition:
+        color 0.32s var(--ease-spring),
+        background-color 0.32s var(--ease-spring),
+        border-color 0.32s var(--ease-spring),
+        transform 0.36s var(--ease-spring),
+        opacity 0.32s ease;
+}
+
+body.ui-apple-glass .lyric-line.is-past {
+    color: rgba(243, 244, 246, 0.22);
+    transform: translate3d(0, -1px, 0) scale(0.975);
+}
+
+body.ui-apple-glass .lyric-line.is-near {
+    color: rgba(243, 244, 246, 0.54);
+    transform: translate3d(0, 0, 0) scale(0.99);
+}
+
+body.ui-apple-glass .lyric-line:hover {
+    color: rgba(243, 244, 246, 0.92);
+    background: rgba(255, 255, 255, 0.05);
+    transform: translate3d(4px, 0, 0) scale(0.995);
+}
+
+body.ui-apple-glass .lyric-line.active {
+    color: #ffffff;
+    font-size: 19px;
+    line-height: 1.4;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: rgba(var(--dynamic-accent-rgb), 0.13);
+    border-left-color: var(--dynamic-accent);
+    transform: translate3d(0, 0, 0) scale(1);
+    animation: lyricLineActivate 0.36s var(--ease-spring) both;
+}
+
+/* Hide highlight box & bar for empty / instrumental lyric lines */
+body.ui-apple-glass .lyric-line.lyric-empty,
+body.ui-apple-glass .lyric-line.lyric-empty.active,
+body.ui-apple-glass .lyric-line.lyric-empty:hover {
+    background: transparent !important;
+    border-left-color: transparent !important;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    min-height: 12px;
+    animation: none !important;
+    transform: none !important;
+    cursor: default;
+}
+
+body.ui-apple-glass .no-lyrics-msg {
+    padding: 12px 8px;
+    gap: 10px;
+}
+
+body.ui-apple-glass .no-lyrics-msg > i {
+    font-size: 30px;
+    color: var(--dynamic-accent);
+    opacity: 0.85;
+    margin-bottom: 2px;
+}
+
+body.ui-apple-glass .no-lyrics-msg p {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+body.ui-apple-glass .no-lyrics-msg button {
+    width: 100%;
+    height: 40px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: 10px;
+}
+
+body.ui-apple-glass .no-lyrics-msg button i {
+    font-size: 14px !important;
+    color: var(--dynamic-accent) !important;
+    width: 16px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* Hide Genre filter dropdown */
+body.ui-apple-glass #genre-dd-wrap {
+    display: none !important;
+}
+
+/* ==========================================================================
+   BOTTOM PLAYER DOCK (Balanced Vertical & Horizontal Breathing Room)
+   ========================================================================== */
+body.ui-apple-glass .melosik-player-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    height: var(--dock-height);
+    background: var(--glass-dock-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-dock);
+    padding: 10px 24px;
+    display: grid;
+    grid-template-columns: 260px minmax(260px, 1fr) 260px;
+    align-items: center;
+    gap: 20px;
+    z-index: 220;
+}
+
+body.ui-apple-glass .player-left-meta {
+    min-width: 0;
+    gap: 14px;
+    align-items: center;
+}
+
+body.ui-apple-glass .player-cover-box {
+    width: 62px;
+    height: 62px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    transition: transform 0.22s var(--ease-spring);
+}
+
+body.ui-apple-glass .player-cover-box:hover {
+    transform: scale(1.04);
+}
+
+body.ui-apple-glass .player-meta-text {
+    max-width: 100%;
+    justify-content: center;
+    gap: 3px;
+}
+
+body.ui-apple-glass .player-title-text {
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -0.15px;
+    line-height: 1.25;
+}
+
+body.ui-apple-glass .player-artist-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.25;
+}
+
+body.ui-apple-glass .player-album-text {
+    display: none !important;
+}
+
+body.ui-apple-glass .player-center-controls {
+    gap: 8px;
+    max-width: 540px;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+}
+
+body.ui-apple-glass .center-buttons-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+body.ui-apple-glass .player-play-circle {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--dynamic-accent);
+    border: none;
+    color: var(--accent-contrast-text);
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: transform 0.18s var(--ease-spring), opacity 0.15s ease;
+}
+
+body.ui-apple-glass .player-play-circle svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .player-play-circle i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+body.ui-apple-glass .player-play-circle i.fa-play {
+    transform: translateX(1px);
+}
+
+body.ui-apple-glass .player-play-circle:hover {
+    transform: scale(1.08);
+    color: var(--accent-contrast-text);
+    opacity: 0.92;
+}
+
+body.ui-apple-glass .player-play-circle:active {
+    transform: scale(0.94);
+}
+
+body.ui-apple-glass .player-btn-icon {
+    color: var(--text-secondary);
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: color 0.15s ease, background 0.15s ease, transform 0.16s var(--ease-spring);
+}
+
+body.ui-apple-glass .player-btn-icon:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.08);
+    transform: scale(1.07);
+}
+
+body.ui-apple-glass .player-btn-icon:active {
+    transform: scale(0.92);
+}
+
+body.ui-apple-glass .player-btn-icon.active {
+    color: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .timeline-row {
+    gap: 10px;
+    height: 16px;
+    align-items: center;
+}
+
+body.ui-apple-glass .cyan-circle-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    flex-shrink: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    transition: all 0.16s var(--ease-spring);
+}
+
+body.ui-apple-glass .cyan-circle-btn:hover {
+    transform: scale(1.07);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .cyan-circle-btn.active {
+    background: rgba(var(--dynamic-accent-rgb), 0.18);
+    border-color: rgba(var(--dynamic-accent-rgb), 0.45);
+    color: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .seek-bar-track {
+    height: 5px;
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    overflow: visible;
+    position: relative;
+}
+
+body.ui-apple-glass .seek-bar-fill {
+    position: relative;
+    height: 100%;
+    background: var(--dynamic-accent);
+    border-radius: 999px;
+    overflow: visible;
+}
+
+body.ui-apple-glass .seek-wave-canvas {
+    position: absolute;
+    left: 0;
+    bottom: 2px;
+    width: 100%;
+    height: 15px;
+    pointer-events: none;
+    display: block;
+}
+
+body.ui-apple-glass .seek-bar-handle {
+    width: 15px;
+    height: 15px;
+    background: var(--dynamic-accent);
+    border: 2.5px solid #ffffff;
+    border-radius: 50%;
+    z-index: 3;
+    transition: transform 0.16s var(--ease-spring);
+}
+
+body.ui-apple-glass .seek-bar-track:hover .seek-bar-handle {
+    transform: translate(-50%, -50%) scale(1.16);
+}
+
+body.ui-apple-glass .time-code {
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-tertiary);
+}
+
+body.ui-apple-glass .player-right-actions {
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+body.ui-apple-glass .action-icon-btn {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    color: var(--text-secondary);
+    transition: background 0.15s ease, color 0.15s ease, transform 0.16s var(--ease-spring);
+}
+
+body.ui-apple-glass .action-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    transform: scale(1.07);
+}
+
+body.ui-apple-glass .action-icon-btn:active {
+    transform: scale(0.92);
+}
+
+body.ui-apple-glass .action-icon-btn.active {
+    color: var(--dynamic-accent);
+    background: rgba(var(--dynamic-accent-rgb), 0.15);
+}
+
+/* Remove background box and glow on active favorite heart icon */
+body.ui-apple-glass #player-fav-btn.active,
+body.ui-apple-glass #player-fav-btn.active:hover,
+body.ui-apple-glass .row-action-btn.active {
+    background: transparent !important;
+    filter: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+body.ui-apple-glass #player-fav-btn.active i,
+body.ui-apple-glass .row-action-btn.active i {
+    color: #ef4444 !important;
+    filter: none !important;
+    text-shadow: none !important;
+}
+
+body.ui-apple-glass .queue-badge,
+body.ui-apple-glass .sleep-badge {
+    background: var(--dynamic-accent);
+    color: var(--accent-contrast-text);
+}
+
+/* ==========================================================================
+   POPUPS, QUEUE PANEL, MODALS, CONTEXT MENU & TOASTS (Flat & Crisp)
+   ========================================================================== */
+body.ui-apple-glass .popup-menu,
+body.ui-apple-glass .context-menu {
+    background: #181a21;
+    border: 1px solid var(--glass-border-strong);
+    border-radius: 14px;
+    padding: 6px;
+    animation: glassPopupRise 0.16s var(--ease-spring) both;
+}
+
+/* Redesigned Right-Click Context Menu */
+body.ui-apple-glass .context-menu {
+    width: 248px;
+    min-width: 248px;
+    max-width: 248px;
+    gap: 2px;
+    overflow: hidden;
+}
+
+body.ui-apple-glass .context-menu-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 8px;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+body.ui-apple-glass .ctx-cover {
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid var(--glass-border);
+}
+
+body.ui-apple-glass .ctx-cover-ph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--glass-card);
+    color: var(--text-tertiary);
+    font-size: 13px;
+}
+
+body.ui-apple-glass .ctx-meta {
+    min-width: 0;
+    flex: 1;
+}
+
+body.ui-apple-glass .ctx-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.ui-apple-glass .ctx-artist {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.ui-apple-glass .context-menu-divider {
+    height: 1px;
+    background: var(--glass-border);
+    margin: 4px 6px;
+}
+
+body.ui-apple-glass .context-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+body.ui-apple-glass .context-menu-item i {
+    width: 16px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-tertiary) !important;
+    transition: color 0.12s ease;
+}
+
+body.ui-apple-glass .context-menu-item:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .context-menu-item:hover i {
+    color: var(--dynamic-accent) !important;
+}
+
+body.ui-apple-glass .context-menu-item.checked {
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .context-menu-item.checked i {
+    color: var(--dynamic-accent) !important;
+}
+
+body.ui-apple-glass .context-menu-item.danger {
+    color: #f87171;
+}
+
+body.ui-apple-glass .context-menu-item.danger i {
+    color: #f87171 !important;
+}
+
+body.ui-apple-glass .context-menu-item.danger:hover {
+    background: rgba(248, 113, 113, 0.12);
+    color: #fca5a5;
+}
+
+body.ui-apple-glass .queue-panel {
+    bottom: calc(var(--dock-height) + var(--app-gap) * 2);
+    right: var(--app-gap);
+    border-radius: 16px;
+    background: #15171d;
+    border: 1px solid var(--glass-border-strong);
+    animation: glassPopupRise 0.2s var(--ease-spring) both;
+}
+
+body.ui-apple-glass .modal-overlay {
+    background: rgba(0, 0, 0, 0.65);
+    animation: glassFadeIn 0.16s ease both;
+}
+
+body.ui-apple-glass .modal-card {
+    background: #16181f;
+    border: 1px solid var(--glass-border-strong);
+    border-radius: 18px;
+    animation: glassModalPop 0.22s var(--ease-spring) both;
+}
+
+body.ui-apple-glass .modal-header {
+    border-bottom: 1px solid var(--glass-border);
+}
+
+body.ui-apple-glass .modal-footer {
+    border-top: 1px solid var(--glass-border);
+}
+
+body.ui-apple-glass .settings-folder-card {
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 13px;
+}
+
+body.ui-apple-glass #toast-container,
+body.ui-apple-glass .toast-container,
+body.ui-apple-glass .toast {
+    display: none !important;
+}
+
+/* Welcome Screen */
+body.ui-apple-glass .welcome-setup-overlay {
+    background: var(--glass-bg-base);
+}
+
+body.ui-apple-glass .welcome-setup-card {
+    background: var(--glass-panel-bg);
+    border: 1px solid var(--glass-border-strong);
+    border-radius: 20px;
+}
+
+body.ui-apple-glass .welcome-brand-gradient {
+    background: none;
+    -webkit-text-fill-color: var(--dynamic-accent);
+    color: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .btn-welcome-select {
+    background: var(--dynamic-accent);
+    color: var(--accent-contrast-text);
+}
+
+body.ui-apple-glass .welcome-disc-icon,
+body.ui-apple-glass .welcome-percent-display {
+    color: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .welcome-bar-fill {
+    background: var(--dynamic-accent);
+}
+
+/* Settings Theme & Accent Color Picker */
+body.ui-apple-glass .settings-theme-card {
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+}
+
+body.ui-apple-glass .theme-choice-btn.active {
+    border-color: var(--dynamic-accent);
+    background: rgba(var(--dynamic-accent-rgb), 0.14);
+}
+
+body.ui-apple-glass .settings-theme-badge {
+    background: rgba(var(--dynamic-accent-rgb), 0.16);
+    color: var(--dynamic-accent);
+    border-color: rgba(var(--dynamic-accent-rgb), 0.34);
+}
+
+/* ==========================================================================
+   LOADING SKELETON (Matches Flat Minimal Sidebar + Main + Bottom Dock)
+   ========================================================================== */
+body.ui-apple-glass .loading-overlay {
+    background: var(--glass-bg-base);
+}
+
+body.ui-apple-glass .skeleton-skin {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) var(--dock-height);
+    gap: var(--app-gap);
+    padding: var(--app-gap);
+    width: 100vw;
+    height: 100vh;
+}
+
+body.ui-apple-glass .skeleton-header {
+    grid-column: 1;
+    grid-row: 1;
+    height: 100%;
+    background: var(--glass-panel-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-panel);
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 20px 14px;
+    gap: 14px;
+}
+
+body.ui-apple-glass .skeleton-header .sk-bar {
+    width: 100% !important;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--glass-card);
+}
+
+body.ui-apple-glass .skeleton-main {
+    grid-column: 2;
+    grid-row: 1;
+    background: var(--glass-panel-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-panel);
+    padding: 20px 22px;
+    gap: 8px;
+}
+
+body.ui-apple-glass .skeleton-loading-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 2px 2px 12px;
+    border-bottom: 1px solid var(--glass-border);
+    margin-bottom: 4px;
+}
+
+body.ui-apple-glass .pulse-dot {
+    width: 9px;
+    height: 9px;
+    background: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .skeleton-row {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: var(--radius-row);
+    padding: 9px 14px;
+    height: 58px;
+}
+
+body.ui-apple-glass .skeleton-player {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: var(--dock-height);
+    background: var(--glass-dock-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-dock);
+    padding: 0 20px;
+}
+
+body.ui-apple-glass .sk-cover {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 8px;
+    background: var(--glass-card);
+}
+
+body.ui-apple-glass .skeleton-player .sk-cover {
+    width: 50px !important;
+    height: 50px !important;
+    border-radius: 10px;
+}
+
+body.ui-apple-glass .sk-bar {
+    height: 11px;
+    border-radius: 6px;
+    background: var(--glass-card);
+}
+
+body.ui-apple-glass .sk-circle {
+    width: 34px !important;
+    height: 34px !important;
+    background: var(--glass-card) !important;
+}
+
+body.ui-apple-glass .shimmer::after {
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.04) 50%, transparent 100%);
+}
+
+/* ==========================================================================
+   CUSTOM ANIMATED DROPDOWNS (Sort & Genre — Replaces Native Select)
+   ========================================================================== */
+body.ui-apple-glass .custom-dd-wrap {
+    position: relative;
+    padding: 0;
+    max-width: none;
+    overflow: visible;
+}
+
+body.ui-apple-glass .custom-dd-wrap > select,
+body.ui-apple-glass .custom-dd-wrap > i {
+    display: none !important;
+}
+
+body.ui-apple-glass .custom-dd-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 34px;
+    padding: 0 12px;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    max-width: 170px;
+}
+
+body.ui-apple-glass .custom-dd-trigger span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.ui-apple-glass .custom-dd-trigger i {
+    position: static;
+    font-size: 9.5px;
+    color: var(--text-tertiary);
+    transition: transform 0.2s var(--ease-spring);
+}
+
+body.ui-apple-glass .custom-dd-wrap.open .custom-dd-trigger i {
+    transform: rotate(180deg);
+    color: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .custom-dd-wrap.open {
+    border-color: var(--dynamic-accent);
+    background: var(--glass-card-hover);
+}
+
+body.ui-apple-glass .custom-dd-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 210px;
+    max-width: 280px;
+    max-height: 280px;
+    overflow-y: auto;
+    background: #181a21;
+    border: 1px solid var(--glass-border-strong);
+    border-radius: 12px;
+    padding: 5px;
+    z-index: 400;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    animation: glassPopupRise 0.16s var(--ease-spring) both;
+}
+
+body.ui-apple-glass .custom-dd-search {
+    width: 100%;
+    height: 30px;
+    padding: 0 9px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    background: var(--glass-panel-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    font-size: 11.5px;
+    outline: none;
+}
+
+body.ui-apple-glass .custom-dd-search:focus {
+    border-color: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .custom-dd-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+body.ui-apple-glass .custom-dd-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .custom-dd-item.active {
+    background: rgba(var(--dynamic-accent-rgb), 0.15);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .custom-dd-item-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+body.ui-apple-glass .custom-dd-item-left span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.ui-apple-glass .custom-dd-check {
+    font-size: 10px;
+    color: var(--dynamic-accent);
+    width: 12px;
+    flex-shrink: 0;
+    opacity: 0;
+}
+
+body.ui-apple-glass .custom-dd-item.active .custom-dd-check {
+    opacity: 1;
+}
+
+body.ui-apple-glass .custom-dd-count {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-tertiary);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1px 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   UPGRADED SETTINGS MODAL (Zero Cyan Leftovers · Segmented Tabs · Controls)
+   ========================================================================== */
+body.ui-apple-glass #settings-modal .modal-card {
+    width: 540px;
+    max-width: 94vw;
+}
+
+body.ui-apple-glass .close-modal {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--glass-card) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-secondary) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+
+body.ui-apple-glass .close-modal:hover {
+    background: var(--glass-card-hover) !important;
+    color: var(--text-primary) !important;
+}
+
+body.ui-apple-glass .settings-tabs-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 4px;
+    background: var(--glass-panel-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    margin-bottom: 14px;
+}
+
+body.ui-apple-glass .settings-tab-btn {
+    height: 34px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+
+body.ui-apple-glass .settings-tab-btn:hover {
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .settings-tab-btn.active {
+    background: rgba(var(--dynamic-accent-rgb), 0.16);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .settings-tab-btn.active i {
+    color: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .settings-tab-pane {
+    display: none;
+}
+
+body.ui-apple-glass .settings-tab-pane.active {
+    display: block;
+    animation: glassViewEnter 0.2s var(--ease-spring) both;
+}
+
+body.ui-apple-glass .settings-folder-title i,
+body.ui-apple-glass .settings-label b,
+body.ui-apple-glass .settings-mini-label i,
+body.ui-apple-glass .settings-note i {
+    color: var(--dynamic-accent) !important;
+}
+
+body.ui-apple-glass #settings-volume,
+body.ui-apple-glass #bar-volume-slider {
+    accent-color: var(--dynamic-accent) !important;
+}
+
+body.ui-apple-glass .btn-reset-accent {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+body.ui-apple-glass .btn-reset-accent:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .accent-auto-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--glass-border-strong);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+body.ui-apple-glass .accent-auto-pill:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .accent-auto-pill.active {
+    background: var(--dynamic-accent);
+    border-color: var(--dynamic-accent);
+    color: var(--accent-contrast-text);
+}
+
+body.ui-apple-glass .settings-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+body.ui-apple-glass .settings-mini-card {
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 13px;
+    padding: 12px 14px;
+}
+
+body.ui-apple-glass .settings-mini-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+}
+
+body.ui-apple-glass .settings-val-pill {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--dynamic-accent);
+    background: rgba(var(--dynamic-accent-rgb), 0.14);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+body.ui-apple-glass .segmented-pills {
+    display: flex;
+    gap: 4px;
+    background: var(--glass-panel-bg);
+    padding: 3px;
+    border-radius: 9px;
+    border: 1px solid var(--glass-border);
+}
+
+body.ui-apple-glass .seg-pill {
+    flex: 1;
+    height: 28px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+
+body.ui-apple-glass .seg-pill:hover {
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .seg-pill.active {
+    background: var(--dynamic-accent);
+    color: var(--accent-contrast-text);
+    font-weight: 700;
+}
+
+/* Modern Toggle Switch */
+body.ui-apple-glass .modern-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    margin: 0;
+}
+
+body.ui-apple-glass .toggle-text-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+body.ui-apple-glass .toggle-text-wrap strong {
+    font-size: 12.5px;
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .toggle-text-wrap small {
+    font-size: 11px;
+    color: var(--text-tertiary);
+}
+
+body.ui-apple-glass .modern-toggle-row input[type="checkbox"] {
+    display: none;
+}
+
+body.ui-apple-glass .toggle-track {
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    position: relative;
+    flex-shrink: 0;
+    transition: background 0.2s ease;
+}
+
+body.ui-apple-glass .toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s var(--ease-spring);
+}
+
+body.ui-apple-glass .modern-toggle-row input:checked + .toggle-track {
+    background: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .modern-toggle-row input:checked + .toggle-track .toggle-thumb {
+    transform: translateX(18px);
+}
+
+/* Keyboard Shortcuts Grid */
+body.ui-apple-glass .shortcuts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px 12px;
+}
+
+body.ui-apple-glass .shortcut-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+}
+
+body.ui-apple-glass .shortcut-item kbd {
+    background: var(--glass-panel-bg);
+    border: 1px solid var(--glass-border-strong);
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-family: inherit;
+}
+
+/* Compact Density & Lyrics Font Scaling */
+body.ui-apple-glass.ui-compact-rows .song-card-row {
+    height: 46px;
+    padding: 4px 12px;
+    contain-intrinsic-size: 0 46px;
+}
+
+body.ui-apple-glass.ui-compact-rows .row-cover-art,
+body.ui-apple-glass.ui-compact-rows .row-cover-placeholder {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+}
+
+body.ui-apple-glass.lyrics-size-sm .lyric-line { font-size: 13.5px; }
+body.ui-apple-glass.lyrics-size-sm .lyric-line.active { font-size: 16.5px; }
+body.ui-apple-glass.lyrics-size-lg .lyric-line { font-size: 17.5px; }
+body.ui-apple-glass.lyrics-size-lg .lyric-line.active { font-size: 22px; }
+
+/* ==========================================================================
+   UPGRADED QUEUE PANEL (Exact Right-Column Alignment & Crisp Spacing)
+   ========================================================================== */
+@keyframes queueDrawerIn {
+    from {
+        opacity: 0;
+        transform: translateX(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+body.ui-apple-glass .queue-panel {
+    position: fixed;
+    top: var(--app-gap);
+    right: var(--app-gap);
+    bottom: calc(var(--dock-height) + var(--app-gap) * 2);
+    width: var(--lyrics-width);
+    max-height: none;
+    height: auto;
+    border-radius: var(--radius-panel);
+    background: #13151a;
+    border: 1px solid var(--glass-border-strong);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 300;
+    animation: queueDrawerIn 0.2s var(--ease-spring) both;
+}
+
+body.ui-apple-glass.ui-mode-glass .queue-panel {
+    background: rgba(18, 20, 28, 0.94);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+
+body.ui-apple-glass .queue-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 14px 12px;
+    border-bottom: 1px solid var(--glass-border);
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .queue-header-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+body.ui-apple-glass .queue-panel-header h3 {
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+body.ui-apple-glass .queue-panel-header h3 i,
+body.ui-apple-glass .queue-section-title,
+body.ui-apple-glass .queue-section-title i {
+    color: var(--dynamic-accent) !important;
+}
+
+body.ui-apple-glass .queue-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .queue-header-actions .icon-btn-sm {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+}
+
+body.ui-apple-glass .queue-count-meta {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    padding-left: 22px;
+}
+
+body.ui-apple-glass .queue-now-playing {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 14px 10px;
+    padding: 9px 10px;
+    border-radius: 11px;
+    background: rgba(var(--dynamic-accent-rgb), 0.11);
+    border: 1px solid rgba(var(--dynamic-accent-rgb), 0.26);
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .queue-now-playing .queue-cover {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+}
+
+body.ui-apple-glass .queue-np-badge {
+    display: block;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--dynamic-accent);
+    margin-bottom: 1px;
+}
+
+body.ui-apple-glass .queue-search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 14px 8px;
+    padding: 0 11px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    flex-shrink: 0;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+body.ui-apple-glass .queue-search-wrap:focus-within {
+    border-color: var(--dynamic-accent);
+    background: var(--glass-card-hover);
+}
+
+body.ui-apple-glass .queue-search-wrap i {
+    font-size: 11.5px;
+    color: var(--text-tertiary);
+}
+
+body.ui-apple-glass .queue-search-wrap input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 12px;
+    outline: none;
+}
+
+body.ui-apple-glass .queue-search-wrap input::placeholder {
+    color: var(--text-tertiary);
+}
+
+body.ui-apple-glass .queue-hint {
+    background: transparent !important;
+    border: none !important;
+    padding: 2px 16px 8px !important;
+    margin: 0 !important;
+    font-size: 10.5px !important;
+    color: var(--text-tertiary) !important;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .queue-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 14px 14px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+body.ui-apple-glass .queue-section-title {
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.9px !important;
+    text-transform: uppercase;
+    padding: 6px 2px 4px !important;
+    margin: 0 !important;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+body.ui-apple-glass .queue-row {
+    background: var(--glass-card);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 7px 9px !important;
+    gap: 9px !important;
+    display: flex;
+    align-items: center;
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+body.ui-apple-glass .queue-row:hover {
+    background: var(--glass-card-hover);
+    border-color: var(--glass-border);
+}
+
+body.ui-apple-glass .queue-grip {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    opacity: 0.55;
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .queue-row:hover .queue-grip {
+    opacity: 1;
+}
+
+body.ui-apple-glass .queue-cover,
+body.ui-apple-glass .queue-cover-ph {
+    width: 36px;
+    height: 36px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border: 1px solid var(--glass-border);
+}
+
+body.ui-apple-glass .queue-row-meta {
+    min-width: 0;
+    flex: 1;
+}
+
+body.ui-apple-glass .queue-row-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.ui-apple-glass .queue-row-artist {
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.ui-apple-glass .queue-row-dur {
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-tertiary);
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .queue-remove {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: transparent;
+    border: none;
+    color: var(--text-tertiary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+body.ui-apple-glass .queue-remove:hover {
+    background: rgba(248, 113, 113, 0.15);
+    color: #f87171;
+}
+
+/* ==========================================================================
+   GLASS STUDIO MODE (Default — Lightweight Frosted Translucency, Zero Lag)
+   ========================================================================== */
+body.ui-apple-glass.ui-mode-glass .melosik-app {
+    background:
+        radial-gradient(ellipse 70% 55% at 12% 8%, rgba(var(--dynamic-accent-rgb), 0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 55% at 90% 92%, rgba(var(--dynamic-accent-rgb), 0.1) 0%, transparent 65%),
+        #0a0b0f;
+}
+
+body.ui-apple-glass.ui-mode-glass .melosik-header,
+body.ui-apple-glass.ui-mode-glass .melosik-main,
+body.ui-apple-glass.ui-mode-glass .lyrics-right-sidebar {
+    background: rgba(20, 22, 30, 0.72);
+    backdrop-filter: blur(14px) saturate(135%);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    border-color: rgba(255, 255, 255, 0.11);
+}
+
+body.ui-apple-glass.ui-mode-glass .melosik-player-bar {
+    background: rgba(22, 24, 34, 0.78);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    border-color: rgba(255, 255, 255, 0.13);
+}
+
+body.ui-apple-glass.ui-mode-glass .modal-card,
+body.ui-apple-glass.ui-mode-glass .queue-panel,
+body.ui-apple-glass.ui-mode-glass .popup-menu,
+body.ui-apple-glass.ui-mode-glass .context-menu,
+body.ui-apple-glass.ui-mode-glass .custom-dd-menu {
+    background: rgba(22, 24, 34, 0.86);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+}
+
+/* ==========================================================================
+   LYRICS STYLE: TEXT SWEEP (Native DirectWrite Font — 100% Same Thickness!)
+   ========================================================================== */
+@keyframes lyricTextSweep {
+    0% {
+        color: rgba(255, 255, 255, 0.82);
+        transform: translate3d(0, 3px, 0);
+    }
+    100% {
+        color: #ffffff;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+body.ui-apple-glass.lyrics-style-text .lyric-line {
+    border-left-color: transparent !important;
+    background: transparent !important;
+}
+
+body.ui-apple-glass.lyrics-style-text .lyric-line:hover {
+    background: rgba(255, 255, 255, 0.04) !important;
+}
+
+body.ui-apple-glass.lyrics-style-text .lyric-line.active {
+    background: transparent !important;
+    border-left-color: transparent !important;
+    color: #ffffff;
+    -webkit-text-fill-color: currentColor !important;
+    animation: lyricTextSweep 0.22s var(--ease-spring) forwards !important;
+}
+
+/* ==========================================================================
+   LYRICS STYLE: KARAOKE FILL (Exact Same Font & Hierarchy as Highlight Box)
+   ========================================================================== */
+body.ui-apple-glass.lyrics-style-karaoke .lyric-line {
+    border-left-color: transparent !important;
+    background: transparent !important;
+}
+
+body.ui-apple-glass.lyrics-style-karaoke .lyric-line:hover {
+    background: rgba(255, 255, 255, 0.04) !important;
+}
+
+body.ui-apple-glass.lyrics-style-karaoke .lyric-line.active {
+    background: transparent !important;
+    border-left-color: transparent !important;
+    animation: none !important;
+}
+
+/* Upcoming words: pure uniform gray (ZERO white bleeding!) */
+body.ui-apple-glass.lyrics-style-karaoke .lyric-line.active .k-word {
+    position: relative;
+    display: inline-block;
+    color: rgba(243, 244, 246, 0.34);
+    transform: none !important;
+}
+
+/* Already-sung words: pure crisp white */
+body.ui-apple-glass.lyrics-style-karaoke .lyric-line.active .k-word.k-done {
+    color: #ffffff;
+}
+
+/* ONLY the single word currently being sung gets the smooth native-font clip-path reveal (LTR) */
+body.ui-apple-glass.lyrics-style-karaoke .lyric-line.active .k-word.k-filling::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    color: #ffffff;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+    clip-path: inset(-30% calc(100% - var(--w-fill, 0%)) -30% 0);
+}
+
+/* RTL (Arabic) smooth native-font clip-path reveal from right to left */
+body.ui-apple-glass.lyrics-style-karaoke .lyric-line.lyric-rtl.active .k-word.k-filling::after {
+    clip-path: inset(-30% 0 -30% calc(100% - var(--w-fill, 0%)));
+}
+
+body.ui-apple-glass.lyrics-style-karaoke.lyrics-size-sm .lyric-line.active { font-size: 16.5px; }
+body.ui-apple-glass.lyrics-style-karaoke.lyrics-size-lg .lyric-line.active { font-size: 22px; }
+
+/* ==========================================================================
+   FULLSCREEN LYRICS — SYNCED WITH LYRICS ACTIVE STYLE (Box / Text Sweep / Karaoke)
+   ========================================================================== */
+body.ui-apple-glass .fs-line.lyric-rtl {
+    direction: rtl;
+}
+
+/* Crisp, clearly legible hierarchy for all 3 / 5 / 7 fullscreen lyric levels (no double-alpha dimming) */
+body.ui-apple-glass .fs-line.fs-prev,
+body.ui-apple-glass .fs-line.fs-next {
+    font-size: 25px;
+    font-weight: 600;
+    color: #ffffff;
+    opacity: 0.62;
+    transform: scale(0.96);
+}
+
+body.ui-apple-glass .fs-line.fs-prev:hover,
+body.ui-apple-glass .fs-line.fs-next:hover {
+    opacity: 0.9;
+}
+
+body.ui-apple-glass .fs-line.fs-prev2,
+body.ui-apple-glass .fs-line.fs-next2 {
+    font-size: 21px;
+    font-weight: 500;
+    color: #ffffff;
+    opacity: 0.42;
+    transform: scale(0.92);
+}
+
+body.ui-apple-glass .fs-line.fs-prev2:hover,
+body.ui-apple-glass .fs-line.fs-next2:hover {
+    opacity: 0.72;
+}
+
+body.ui-apple-glass .fs-line.fs-prev3,
+body.ui-apple-glass .fs-line.fs-next3 {
+    font-size: 18px;
+    font-weight: 500;
+    color: #ffffff;
+    opacity: 0.28;
+    transform: scale(0.88);
+}
+
+body.ui-apple-glass .fs-line.fs-prev3:hover,
+body.ui-apple-glass .fs-line.fs-next3:hover {
+    opacity: 0.58;
+}
+
+/* Auto-hide cursor in Fullscreen after 2s idle while playing */
+#fullscreen-overlay.fs-hide-cursor,
+#fullscreen-overlay.fs-hide-cursor * {
+    cursor: none !important;
+}
+
+/* Restore crisp Fullscreen Bottom-Left Track Card typography (override .row-title-text) */
+body.ui-apple-glass .fs-song-title-text {
+    font-size: 21px !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    line-height: 1.25;
+}
+
+body.ui-apple-glass .fs-song-artist-text {
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    color: rgba(255, 255, 255, 0.68) !important;
+    line-height: 1.3;
+}
+
+body.ui-apple-glass .fs-next-title-text {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+}
+
+body.ui-apple-glass .fs-next-artist-text {
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    color: rgba(255, 255, 255, 0.62) !important;
+}
+
+body.ui-apple-glass .fs-line .fs-k-wrap {
+    display: inline-block;
+    max-width: 100%;
+    text-align: center;
+}
+
+/* Fullscreen: Text Sweep (No Box, Smooth Instant White Transition — Zero Dim Flash) */
+body.ui-apple-glass.lyrics-style-text .fs-line.fs-current,
+body.ui-apple-glass.lyrics-style-text .fs-center-lyrics-box.free-scroll-mode .fs-line.fs-current {
+    background: transparent !important;
+    border-color: transparent !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    color: #ffffff !important;
+    opacity: 1 !important;
+    animation: none !important;
+}
+
+/* Fullscreen: Karaoke Fill (No Box, 60fps Word-by-Word Native Clip-Path Sweep) */
+body.ui-apple-glass.lyrics-style-karaoke .fs-line.fs-current,
+body.ui-apple-glass.lyrics-style-karaoke .fs-center-lyrics-box.free-scroll-mode .fs-line.fs-current {
+    background: transparent !important;
+    border-color: transparent !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+}
+
+body.ui-apple-glass.lyrics-style-karaoke .fs-line.fs-current .k-word {
+    position: relative;
+    display: inline-block;
+    color: rgba(243, 244, 246, 0.34);
+    transform: none !important;
+}
+
+body.ui-apple-glass.lyrics-style-karaoke .fs-line.fs-current .k-word.k-done {
+    color: #ffffff;
+}
+
+body.ui-apple-glass.lyrics-style-karaoke .fs-line.fs-current .k-word.k-filling::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    color: #ffffff;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+    clip-path: inset(-30% calc(100% - var(--w-fill, 0%)) -30% 0);
+}
+
+body.ui-apple-glass.lyrics-style-karaoke .fs-line.lyric-rtl.fs-current .k-word.k-filling::after {
+    clip-path: inset(-30% 0 -30% calc(100% - var(--w-fill, 0%)));
+}
+
+/* Auto RTL alignment & accent bar for Arabic / RTL lyric lines */
+body.ui-apple-glass .lyric-line.lyric-rtl {
+    direction: rtl;
+    text-align: right;
+    transform-origin: right center;
+    border-left: none;
+    border-right: 2.5px solid transparent;
+    font-family: 'Cairo', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    letter-spacing: 0;
+}
+
+body.ui-apple-glass .lyric-line.lyric-rtl:hover {
+    transform: translate3d(-4px, 0, 0) scale(0.995);
+}
+
+body.ui-apple-glass .lyric-line.lyric-rtl.active {
+    border-left-color: transparent;
+    border-right-color: var(--dynamic-accent);
+}
+
+body.ui-apple-glass.lyrics-style-text .lyric-line.lyric-rtl,
+body.ui-apple-glass.lyrics-style-karaoke .lyric-line.lyric-rtl {
+    border-right: none !important;
+}
+
+/* ==========================================================================
+   EMPTY / NO SEARCH RESULTS STATE (Clean Minimal Card + Clear Button)
+   ========================================================================== */
+body.ui-apple-glass .tab-empty-msg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    padding: 44px 28px;
+    margin: 28px auto;
+    max-width: 380px;
+    width: 100%;
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    animation: glassViewEnter 0.24s var(--ease-spring) both;
+}
+
+body.ui-apple-glass .tab-empty-msg i {
+    width: 54px;
+    height: 54px;
+    border-radius: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    color: var(--dynamic-accent) !important;
+    background: rgba(var(--dynamic-accent-rgb), 0.12);
+    border: 1px solid rgba(var(--dynamic-accent-rgb), 0.24);
+    margin-bottom: 4px;
+}
+
+body.ui-apple-glass .tab-empty-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+}
+
+body.ui-apple-glass .tab-empty-msg p {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    max-width: 300px;
+}
+
+body.ui-apple-glass .tab-empty-query {
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+body.ui-apple-glass .btn-clear-search-empty {
+    margin-top: 6px;
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--dynamic-accent);
+    color: var(--accent-contrast-text);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.16s var(--ease-spring);
+}
+
+body.ui-apple-glass .btn-clear-search-empty i {
+    width: auto !important;
+    height: auto !important;
+    border: none !important;
+    background: transparent !important;
+    color: var(--accent-contrast-text) !important;
+    font-size: 11px !important;
+    margin: 0 !important;
+}
+
+body.ui-apple-glass .btn-clear-search-empty:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+body.ui-apple-glass .btn-clear-search-empty:active {
+    transform: scale(0.96);
+}
+
+/* ==========================================================================
+   ADD / EDIT LYRICS & FETCHED LYRICS MODALS (Harmonized & Refined)
+   ========================================================================== */
+body.ui-apple-glass #lyrics-modal .modal-card,
+body.ui-apple-glass #lyrics-fetch-modal .modal-card {
+    width: 580px;
+    max-width: 94vw;
+}
+
+body.ui-apple-glass .modal-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+}
+
+body.ui-apple-glass .modal-header h3 i {
+    color: var(--dynamic-accent) !important;
+}
+
+body.ui-apple-glass .song-meta-summary {
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 11px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.ui-apple-glass .song-meta-summary #modal-song-artist {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* Segmented Pill Radio Selector for Plain vs Synced Lyrics */
+body.ui-apple-glass .lyrics-mode-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 4px;
+    background: var(--glass-panel-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 11px;
+    margin-bottom: 14px;
+}
+
+body.ui-apple-glass .radio-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 34px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+body.ui-apple-glass .radio-option input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--text-tertiary);
+    background: transparent;
+    margin: 0;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+body.ui-apple-glass .radio-option input[type="radio"]:checked {
+    border-color: var(--dynamic-accent);
+    background: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .radio-option:has(input:checked) {
+    background: rgba(var(--dynamic-accent-rgb), 0.15);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .synced-helper {
+    background: rgba(var(--dynamic-accent-rgb), 0.08);
+    border: 1px solid rgba(var(--dynamic-accent-rgb), 0.24);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+body.ui-apple-glass .synced-helper p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+    margin: 0;
+}
+
+body.ui-apple-glass .synced-helper i {
+    color: var(--dynamic-accent) !important;
+}
+
+body.ui-apple-glass .synced-helper code {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: 11.5px;
+}
+
+body.ui-apple-glass #lyrics-editor-input,
+body.ui-apple-glass #lyrics-fetch-preview {
+    width: 100%;
+    min-height: 250px;
+    background: rgba(10, 11, 16, 0.72) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 12px !important;
+    padding: 14px 16px !important;
+    color: var(--text-primary) !important;
+    font-family: 'Plus Jakarta Sans', 'Cairo', 'Consolas', monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.16s ease;
+}
+
+body.ui-apple-glass #lyrics-editor-input:focus,
+body.ui-apple-glass #lyrics-fetch-preview:focus {
+    border-color: var(--dynamic-accent) !important;
+}
+
+/* ==========================================================================
+   ADD TO PLAYLIST & EDIT PLAYLIST MODALS (Zero Cyan Leftovers!)
+   ========================================================================== */
+body.ui-apple-glass .playlist-modal-card {
+    width: 480px;
+    max-width: 94vw;
+}
+
+body.ui-apple-glass .modal-header-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(var(--dynamic-accent-rgb), 0.15) !important;
+    border: 1px solid rgba(var(--dynamic-accent-rgb), 0.3) !important;
+    color: var(--dynamic-accent) !important;
+}
+
+body.ui-apple-glass .modal-header-badge i {
+    color: var(--dynamic-accent) !important;
+}
+
+body.ui-apple-glass .new-playlist-box {
+    background: var(--glass-card) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 13px !important;
+    padding: 6px 6px 6px 12px !important;
+    transition: border-color 0.16s ease;
+}
+
+body.ui-apple-glass .new-playlist-box:focus-within {
+    border-color: var(--dynamic-accent) !important;
+}
+
+body.ui-apple-glass .new-playlist-input-wrapper .input-icon {
+    color: var(--text-tertiary) !important;
+}
+
+body.ui-apple-glass .btn-create-playlist-glow {
+    background: var(--dynamic-accent) !important;
+    color: var(--accent-contrast-text) !important;
+    border: none !important;
+    border-radius: 9px !important;
+    font-weight: 700 !important;
+    padding: 0 16px !important;
+    height: 36px !important;
+    transition: opacity 0.15s ease, transform 0.16s var(--ease-spring) !important;
+}
+
+body.ui-apple-glass .btn-create-playlist-glow:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+body.ui-apple-glass .btn-create-playlist-glow:active {
+    transform: scale(0.97);
+}
+
+body.ui-apple-glass .playlist-picker-count {
+    background: rgba(var(--dynamic-accent-rgb), 0.16) !important;
+    color: var(--dynamic-accent) !important;
+    border: 1px solid rgba(var(--dynamic-accent-rgb), 0.3) !important;
+}
+
+body.ui-apple-glass .playlist-picker-empty,
+body.ui-apple-glass .playlist-empty-state {
+    background: var(--glass-card) !important;
+    border: 1px dashed var(--glass-border-strong) !important;
+    border-radius: 14px !important;
+}
+
+body.ui-apple-glass .playlist-picker-empty i,
+body.ui-apple-glass .playlist-empty-state i,
+body.ui-apple-glass .playlist-empty-icon,
+body.ui-apple-glass .playlist-picker-list i {
+    color: var(--dynamic-accent) !important;
+}
+
+body.ui-apple-glass .playlist-empty-icon {
+    background: rgba(var(--dynamic-accent-rgb), 0.14) !important;
+    border: 1px solid rgba(var(--dynamic-accent-rgb), 0.28) !important;
+}
+
+body.ui-apple-glass .playlist-picker-item {
+    background: var(--glass-card) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 11px !important;
+    transition: background 0.14s ease, border-color 0.14s ease !important;
+}
+
+body.ui-apple-glass .playlist-picker-item:hover {
+    background: var(--glass-card-hover) !important;
+    border-color: var(--glass-border-strong) !important;
+}
+
+body.ui-apple-glass .playlist-picker-item.added,
+body.ui-apple-glass .playlist-picker-item.active {
+    background: rgba(var(--dynamic-accent-rgb), 0.13) !important;
+    border-color: rgba(var(--dynamic-accent-rgb), 0.35) !important;
+}
+
+body.ui-apple-glass .playlist-modal-input {
+    background: var(--glass-card) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 10px !important;
+    color: var(--text-primary) !important;
+}
+
+body.ui-apple-glass .playlist-modal-input:focus {
+    border-color: var(--dynamic-accent) !important;
+}
+
+/* ==========================================================================
+   AUTO-UPDATE TOP BANNER, DETAILS MODAL & SETTINGS CARD
+   ========================================================================== */
+body.ui-apple-glass .update-top-banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: rgba(var(--dynamic-accent-rgb), 0.11);
+    border: 1px solid rgba(var(--dynamic-accent-rgb), 0.3);
+    overflow: hidden;
+    flex-shrink: 0;
+    animation: glassViewEnter 0.22s var(--ease-spring) both;
+}
+
+body.ui-apple-glass .update-banner-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+body.ui-apple-glass .update-banner-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: rgba(var(--dynamic-accent-rgb), 0.2);
+    border: 1px solid rgba(var(--dynamic-accent-rgb), 0.35);
+    color: var(--dynamic-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .update-banner-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1px;
+}
+
+body.ui-apple-glass .update-banner-headline {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .update-version-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(var(--dynamic-accent-rgb), 0.22);
+    color: var(--text-primary);
+    border: 1px solid rgba(var(--dynamic-accent-rgb), 0.38);
+}
+
+body.ui-apple-glass .update-banner-summary {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.ui-apple-glass .update-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+body.ui-apple-glass .update-btn-details {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--glass-border-strong);
+    color: var(--text-primary);
+    font-size: 11.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+body.ui-apple-glass .update-btn-details:hover {
+    background: rgba(255, 255, 255, 0.11);
+}
+
+body.ui-apple-glass .update-btn-install {
+    height: 30px;
+    padding: 0 13px;
+    border-radius: 8px;
+    background: var(--dynamic-accent);
+    border: none;
+    color: var(--accent-contrast-text);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.15s var(--ease-spring);
+}
+
+body.ui-apple-glass .update-btn-install:hover {
+    opacity: 0.9;
+}
+
+body.ui-apple-glass .update-btn-install:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+body.ui-apple-glass .update-btn-dismiss {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-tertiary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+
+body.ui-apple-glass .update-btn-dismiss:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .update-progress-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+body.ui-apple-glass .update-progress-fill {
+    height: 100%;
+    background: var(--dynamic-accent);
+    transition: width 0.2s linear;
+}
+
+/* Update Details Modal */
+body.ui-apple-glass .update-details-card {
+    width: 440px;
+    max-width: 92vw;
+}
+
+body.ui-apple-glass .update-meta-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 10px;
+}
+
+body.ui-apple-glass .update-meta-ver {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(var(--dynamic-accent-rgb), 0.18);
+    border: 1px solid rgba(var(--dynamic-accent-rgb), 0.35);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .update-meta-chip {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+}
+
+body.ui-apple-glass .update-modal-summary {
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.45;
+    margin: 0 0 10px;
+}
+
+body.ui-apple-glass .update-highlights-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+/* Settings -> Library -> App Updates Card */
+body.ui-apple-glass .settings-update-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+body.ui-apple-glass .settings-version-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(var(--dynamic-accent-rgb), 0.16);
+    border: 1px solid rgba(var(--dynamic-accent-rgb), 0.3);
+    color: var(--text-primary);
+}
+
+body.ui-apple-glass .settings-update-sources {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    margin-bottom: 9px;
+}
+
+body.ui-apple-glass .settings-update-sources code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+
+body.ui-apple-glass .settings-update-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+body.ui-apple-glass .settings-update-input {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 9px;
+    background: var(--glass-bg-base);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+body.ui-apple-glass .settings-update-input:focus {
+    border-color: var(--dynamic-accent);
+}
+
+body.ui-apple-glass .settings-update-status {
+    margin-top: 7px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    min-height: 16px;
+}
+
+/* ==========================================================================
+   RESPONSIVE REFINEMENTS
+   ========================================================================== */
+@media (max-width: 1120px) {
+    body.ui-apple-glass {
+        --sidebar-width: 204px;
+        --lyrics-width: 268px;
+    }
+    body.ui-apple-glass.sidebar-collapsed {
+        --sidebar-width: 64px;
+    }
+    body.ui-apple-glass .melosik-player-bar {
+        grid-template-columns: minmax(170px, 220px) minmax(220px, 1fr) minmax(195px, 230px);
+        padding: 0 14px;
+    }
+}
