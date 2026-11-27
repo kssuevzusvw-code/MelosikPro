@@ -855,7 +855,7 @@ class MelosikApp {
                 } else {
                     const auto = this.computeAutoNext(12);
                     const song = auto[dragState.aidx];
-                    const currentId = this.currentTrackIndex !== -1 ? this.songs[this.currentTrackIndex].id : null;
+                    const currentId = this.currentTrackIndex !== -1 ? (this.songs[this.currentTrackIndex]?.id ?? null) : null;
                     if (song && song.id !== currentId && !this.upNext.some(s => s.id === song.id)) {
                         this.upNext.splice(pos, 0, song);
                     }
@@ -1536,6 +1536,8 @@ class MelosikApp {
                 );
                 if (remappedIdx !== -1) {
                     this.currentTrackIndex = remappedIdx;
+                } else {
+                    this.currentTrackIndex = -1;
                 }
             }
 
@@ -1628,21 +1630,31 @@ class MelosikApp {
             try {
                 const dur = await new Promise((resolve) => {
                     const probe = new Audio();
+                    let settled = false;
+                    let timer = null;
+                    const cleanup = () => {
+                        if (timer !== null) {
+                            clearTimeout(timer);
+                            timer = null;
+                        }
+                        probe.removeEventListener('loadedmetadata', onLoaded);
+                        probe.removeEventListener('error', onError);
+                        probe.src = '';
+                    };
+                    const finish = (value) => {
+                        if (settled) return;
+                        settled = true;
+                        cleanup();
+                        resolve(value);
+                    };
+                    const onLoaded = () => finish(probe.duration || 0);
+                    const onError = () => finish(0);
+
                     probe.preload = 'metadata';
+                    probe.addEventListener('loadedmetadata', onLoaded);
+                    probe.addEventListener('error', onError);
+                    timer = setTimeout(() => finish(0), 3000);
                     probe.src = song.fileUrl;
-                    probe.addEventListener('loadedmetadata', () => {
-                        const d = probe.duration || 0;
-                        probe.src = '';
-                        resolve(d);
-                    }, { once: true });
-                    probe.addEventListener('error', () => {
-                        probe.src = '';
-                        resolve(0);
-                    }, { once: true });
-                    setTimeout(() => {
-                        probe.src = '';
-                        resolve(0);
-                    }, 3000);
                 });
                 if (dur > 0) {
                     song.duration = dur;
@@ -1678,6 +1690,24 @@ class MelosikApp {
         let song = this.songs.find(s => s.id === h.id);
         if (!song && h.path) song = this.songs.find(s => s.filePath === h.path);
         return song || null;
+    }
+
+    isSameTrackSrc(currentSrc, fileUrl, filePath) {
+        if (!currentSrc) return false;
+        if (fileUrl && currentSrc === fileUrl) return true;
+        if (!filePath) return false;
+        const norm = (p) => String(p).trim().toLowerCase().replace(/\\/g, '/');
+        const targetNorm = norm(filePath);
+        try {
+            const parsed = new URL(currentSrc);
+            const pathParam = parsed.searchParams.get('path');
+            if (pathParam && norm(pathParam) === targetNorm) return true;
+        } catch { }
+        try {
+            return norm(decodeURIComponent(currentSrc)).includes(targetNorm);
+        } catch {
+            return false;
+        }
     }
 
     restoreLastPlayed() {
@@ -1746,10 +1776,7 @@ class MelosikApp {
 
         if (targetSong.fileUrl) {
             const currentSrc = this.audio ? this.audio.src : '';
-            const isAlreadyLoaded = currentSrc && (
-                currentSrc === targetSong.fileUrl ||
-                (targetSong.filePath && currentSrc.includes(encodeURIComponent(targetSong.filePath)))
-            );
+            const isAlreadyLoaded = this.isSameTrackSrc(currentSrc, targetSong.fileUrl, targetSong.filePath);
 
             if (!isAlreadyLoaded) {
                 this.audio.src = targetSong.fileUrl;
@@ -2123,7 +2150,7 @@ class MelosikApp {
         if (!this.el.songsRowsList) return;
         const rows = this.el.songsRowsList.querySelectorAll('.song-card-row');
         if (!rows.length) return;
-        const currentId = this.currentTrackIndex !== -1 ? this.songs[this.currentTrackIndex].id : null;
+        const currentId = this.currentTrackIndex !== -1 ? (this.songs[this.currentTrackIndex]?.id ?? null) : null;
         rows.forEach(row => {
             const idx = parseInt(row.dataset.index, 10);
             const song = this._viewList && this._viewList[idx];
@@ -5780,8 +5807,10 @@ class MelosikApp {
             const containerWidth = wrapEl.clientWidth;
 
             if (textWidth > containerWidth + 4) {
+                const isPlayerTitle = extraClass === 'player-title-text';
+                const trackClass = isPlayerTitle ? 'row-marquee-track player-marquee-track' : 'row-marquee-track';
                 wrapEl.innerHTML = `
-                    <div class="row-marquee-track">
+                    <div class="${trackClass}">
                         <span class="row-title-text ${extraClass}" dir="auto">${this.escapeHtml(text)}</span>
                         <span class="row-title-text row-title-dup ${extraClass}" dir="auto">${this.escapeHtml(text)}</span>
                     </div>
@@ -5789,8 +5818,9 @@ class MelosikApp {
                 const track = wrapEl.querySelector('.row-marquee-track');
                 const firstSpan = track ? track.children[0] : null;
                 const spanWidth = firstSpan ? firstSpan.offsetWidth : 200;
-                const duration = Math.max(6, (spanWidth + 36) / 28);
-                if (track) track.style.setProperty('--marquee-speed', `${duration}s`);
+                const baseDuration = Math.max(6, (spanWidth + 36) / 28);
+                const duration = isPlayerTitle ? (baseDuration + 2) : baseDuration;
+                if (track) track.style.setProperty('--marquee-speed', `${duration.toFixed(2)}s`);
                 wrapEl.classList.add('is-marquee-active');
             }
         });

@@ -3617,6 +3617,23 @@ body.ui-apple-glass .settings-update-status {
     min-height: 16px;
 }
 
+/* Bottom player bar title marquee: ~2s pause at start of each seamless loop */
+@keyframes playerMarqueeWithPause {
+    0%, 20% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(calc(-50% - 18px));
+    }
+}
+
+body.ui-apple-glass .player-marquee-track {
+    animation-name: playerMarqueeWithPause !important;
+    animation-duration: var(--marquee-speed, 10s) !important;
+    animation-timing-function: linear !important;
+    animation-iteration-count: infinite !important;
+}
+
 /* ==========================================================================
    RESPONSIVE REFINEMENTS
    ========================================================================== */
