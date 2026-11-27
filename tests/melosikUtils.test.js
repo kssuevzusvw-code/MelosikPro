@@ -94,6 +94,15 @@ test('isSameTrackSrc: matches %, #, +, &, parentheses, Arabic, case & slash diff
     }
 });
 
+test('isSameTrackSrc: does NOT fall back to substring decodeURIComponent when ?path= is present', () => {
+    const src = 'https://localfile.local/?path=' + dotNetEscapeDataString('C:\\Music\\Folder\\Song.mp3');
+    // Substring match would falsely return true if it fell back to decodeURIComponent(currentSrc).includes(...)
+    assert.equal(isSameTrackSrc(src, null, 'Song.mp3'), false);
+    assert.equal(isSameTrackSrc(src, null, 'C:\\Music\\Folder\\Song'), false);
+    const pctSrc = 'https://localfile.local/?path=' + dotNetEscapeDataString('C:\\Music\\100% Pure.mp3');
+    assert.equal(isSameTrackSrc(pctSrc, null, 'C:\\Music\\100%.mp3'), false);
+});
+
 test('normalizePath: trims, lowercases, and normalizes slashes', () => {
     assert.equal(normalizePath('  C:\\Music\\A.MP3  '), 'c:/music/a.mp3');
     assert.equal(normalizePath(null), '');

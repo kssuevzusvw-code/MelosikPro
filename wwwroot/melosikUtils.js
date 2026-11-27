@@ -22,8 +22,10 @@
         const targetNorm = normalizePath(filePath);
         try {
             const parsed = new URL(currentSrc);
-            const pathParam = parsed.searchParams.get('path');
-            if (pathParam && normalizePath(pathParam) === targetNorm) return true;
+            if (parsed.searchParams.has('path')) {
+                const pathParam = parsed.searchParams.get('path');
+                return !!(pathParam && normalizePath(pathParam) === targetNorm);
+            }
         } catch { }
         try {
             return normalizePath(decodeURIComponent(currentSrc)).includes(targetNorm);
