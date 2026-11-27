@@ -1693,21 +1693,7 @@ class MelosikApp {
     }
 
     isSameTrackSrc(currentSrc, fileUrl, filePath) {
-        if (!currentSrc) return false;
-        if (fileUrl && currentSrc === fileUrl) return true;
-        if (!filePath) return false;
-        const norm = (p) => String(p).trim().toLowerCase().replace(/\\/g, '/');
-        const targetNorm = norm(filePath);
-        try {
-            const parsed = new URL(currentSrc);
-            const pathParam = parsed.searchParams.get('path');
-            if (pathParam && norm(pathParam) === targetNorm) return true;
-        } catch { }
-        try {
-            return norm(decodeURIComponent(currentSrc)).includes(targetNorm);
-        } catch {
-            return false;
-        }
+        return window.MelosikUtils.isSameTrackSrc(currentSrc, fileUrl, filePath);
     }
 
     restoreLastPlayed() {
@@ -2484,10 +2470,7 @@ class MelosikApp {
     }
 
     formatTime(sec) {
-        if (!sec || isNaN(sec)) return "00:00";
-        const mins = Math.floor(sec / 60);
-        const secs = Math.floor(sec % 60);
-        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        return window.MelosikUtils.formatTime(sec);
     }
 
     formatTimeAgo(t) {
@@ -2995,58 +2978,9 @@ class MelosikApp {
             return;
         }
 
-        const lines = String(text).split('\n');
-        const parsed = [];
-        const tagRegex = /\[(\d{1,2}):(\d{2})(?:[\.:,](\d{2,3}))?\]/g;
-
-        for (let line of lines) {
-            const rawLine = line.trim();
-            if (!rawLine) continue;
-
-            const timeMatches = [];
-            let match;
-            let lastIndex = 0;
-            tagRegex.lastIndex = 0;
-
-            while ((match = tagRegex.exec(rawLine)) !== null) {
-                const mins = parseInt(match[1], 10);
-                const secs = parseInt(match[2], 10);
-                const msStr = match[3] || '0';
-                const ms = parseInt(msStr, 10);
-                const time = mins * 60 + secs + (msStr.length === 3 ? ms / 1000 : ms / 100);
-                timeMatches.push(time);
-                lastIndex = tagRegex.lastIndex;
-            }
-
-            const cleanText = rawLine.substring(lastIndex).trim();
-
-            if (timeMatches.length > 0) {
-                for (const time of timeMatches) {
-                    parsed.push({ time, text: cleanText });
-                }
-            } else if (rawLine) {
-                // Ignore metadata tags like [ar:artist] or [ti:title]
-                if (!/^\[[a-zA-Z]+:.*\]$/.test(rawLine)) {
-                    parsed.push({ time: null, text: rawLine });
-                }
-            }
-        }
-
-        // Sort timed lines chronologically
-        const timedLines = parsed.filter(l => l.time !== null).sort((a, b) => a.time - b.time);
-        const untimedLines = parsed.filter(l => l.time === null);
-        const finalParsed = timedLines.length > 0 ? timedLines : untimedLines;
-
+        const { lines: finalParsed, canSync } = window.MelosikUtils.parseLyricsText(text);
         this.currentLyrics = finalParsed;
-        this._lyricsCanSync = this.computeLyricsCanSync(finalParsed);
-
-        // If the first timed lyric starts later than 0:00 (e.g. 01:30),
-        // prepend an empty line at 00:00 so nothing highlights until then
-        const firstTimed = finalParsed.find(item => item.time !== null);
-        const hasZeroTimeLine = finalParsed.some(item => item.time === 0);
-        if (firstTimed && firstTimed.time > 0 && !hasZeroTimeLine) {
-            finalParsed.unshift({ time: 0, text: '' });
-        }
+        this._lyricsCanSync = canSync;
 
         if (finalParsed.length === 0) {
             this.el.lyricsDisplay.innerHTML = '<p class="no-lyrics">No stored lyrics for this song</p>';
@@ -3076,12 +3010,7 @@ class MelosikApp {
     }
 
     computeLyricsCanSync(parsed) {
-        if (!parsed || !parsed.length) return false;
-        const distinctTimes = new Set();
-        for (const item of parsed) {
-            if (item.time !== null) distinctTimes.add(item.time);
-        }
-        return distinctTimes.size >= 2;
+        return window.MelosikUtils.computeLyricsCanSync(parsed);
     }
 
     _setFullscreenNoLyricsMsg(show) {
@@ -4192,30 +4121,11 @@ class MelosikApp {
     }
 
     escapeHtml(str) {
-        return String(str == null ? '' : str)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        return window.MelosikUtils.escapeHtml(str);
     }
 
     highlightSearchText(text, query) {
-        const str = String(text == null ? '' : text);
-        if (!query) return this.escapeHtml(str);
-        const lowerStr = str.toLowerCase();
-        const lowerQ = query.toLowerCase();
-        const qLen = lowerQ.length;
-        if (!qLen) return this.escapeHtml(str);
-        let out = '';
-        let pos = 0;
-        let idx = lowerStr.indexOf(lowerQ, pos);
-        if (idx === -1) return this.escapeHtml(str);
-        while (idx !== -1) {
-            if (idx > pos) out += this.escapeHtml(str.slice(pos, idx));
-            out += `<mark class="search-hl">${this.escapeHtml(str.slice(idx, idx + qLen))}</mark>`;
-            pos = idx + qLen;
-            idx = lowerStr.indexOf(lowerQ, pos);
-        }
-        if (pos < str.length) out += this.escapeHtml(str.slice(pos));
-        return out;
+        return window.MelosikUtils.highlightSearchText(text, query);
     }
 
     buildSongRowHtml(song, i) {
