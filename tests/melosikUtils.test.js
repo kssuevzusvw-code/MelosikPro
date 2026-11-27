@@ -110,12 +110,15 @@ test('normalizePath: trims, lowercases, and normalizes slashes', () => {
 
 /* ======================= formatTime ======================= */
 
-test('formatTime: normal values, 0, NaN, over 1 hour, and Infinity characterization', () => {
+test('formatTime: normal values, over 1 hour, and invalid inputs (0, NaN, Infinity, negative, undefined)', () => {
     assert.equal(formatTime(0), '00:00');
+    assert.equal(formatTime(-12), '00:00');
     assert.equal(formatTime(NaN), '00:00');
+    assert.equal(formatTime(undefined), '00:00');
+    assert.equal(formatTime(Infinity), '00:00');
+    assert.equal(formatTime(-Infinity), '00:00');
     assert.equal(formatTime(65), '01:05');
-    assert.equal(formatTime(3661), '61:01'); // Characterization: displays total minutes (no HH:MM:SS)
-    assert.equal(formatTime(Infinity), 'Infinity:NaN'); // Characterization: Infinity not guarded by isFinite()
+    assert.equal(formatTime(3661), '61:01');
 });
 
 /* ======================= escapeHtml & highlightSearchText ======================= */

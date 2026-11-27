@@ -104,7 +104,7 @@
     }
 
     function formatTime(sec) {
-        if (!sec || isNaN(sec)) return "00:00";
+        if (typeof sec !== 'number' || !isFinite(sec) || sec <= 0) return "00:00";
         const mins = Math.floor(sec / 60);
         const secs = Math.floor(sec % 60);
         return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
