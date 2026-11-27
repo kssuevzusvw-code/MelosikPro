@@ -440,7 +440,7 @@
                         <button class="update-btn-install" id="btn-update-install" type="button">
                             <i class="fa-solid fa-download"></i> Update
                         </button>
-                        <button class="update-btn-dismiss" id="btn-update-dismiss" type="button" title="Dismiss">
+                        <button class="update-btn-dismiss" id="btn-update-dismiss" type="button" title="Dismiss Update Notice" aria-label="Dismiss Update Notice">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -460,7 +460,7 @@
                 <!-- ACTION / FILTER BAR -->
                 <div class="action-filter-bar">
                     <div class="action-left">
-                        <button class="pill-icon-btn" id="btn-refresh" title="Refresh Library">
+                        <button class="pill-icon-btn" id="btn-refresh" title="Refresh Library" aria-label="Refresh Library">
                             <i class="fa-solid fa-rotate-right"></i>
                         </button>
                         <button class="pill-btn-shuffle" id="btn-shuffle-all">
@@ -470,7 +470,7 @@
                     </div>
 
                     <div class="action-right">
-                        <i class="fa-solid fa-filter filter-icon"></i>
+                        <i class="fa-solid fa-filter filter-icon" title="Filter &amp; Sort" aria-hidden="true"></i>
                         
                         <div class="melosik-dropdown custom-dd-wrap" id="sort-dd-wrap">
                             <select id="sort-select">
@@ -501,10 +501,10 @@
                             <div class="custom-dd-menu" id="genre-dd-menu" style="display: none;"></div>
                         </div>
 
-                        <button class="pill-icon-btn" id="btn-sort-order" title="Sort Direction">
+                        <button class="pill-icon-btn" id="btn-sort-order" title="Toggle Sort Direction" aria-label="Toggle Sort Direction">
                             <i class="fa-solid fa-arrow-down-up-across-line"></i>
                         </button>
-                        <button class="pill-icon-btn" id="btn-view-toggle" title="View Options">
+                        <button class="pill-icon-btn" id="btn-view-toggle" title="Settings &amp; View Options" aria-label="Settings &amp; View Options">
                             <i class="fa-solid fa-sliders"></i>
                         </button>
                     </div>
@@ -544,10 +544,10 @@
                 <div class="lyrics-sidebar-header">
                     <h3><i class="fa-solid fa-quote-right"></i> Lyrics</h3>
                     <div style="display: flex; gap: 6px;">
-                        <button class="icon-btn-sm" id="btn-import-lyrics-file-sidebar" title="Select Lyrics File (.lrc / .txt)">
+                        <button class="icon-btn-sm" id="btn-import-lyrics-file-sidebar" title="Import Lyrics File (.lrc / .txt)" aria-label="Import Lyrics File (.lrc / .txt)">
                             <i class="fa-solid fa-file-arrow-up"></i>
                         </button>
-                        <button class="icon-btn-sm" id="btn-edit-lyrics-trigger" title="Edit Lyrics Manually">
+                        <button class="icon-btn-sm" id="btn-edit-lyrics-trigger" title="Edit Lyrics Manually" aria-label="Edit Lyrics Manually">
                             <i class="fa-solid fa-pen-to-square"></i>
                         </button>
                     </div>
@@ -597,23 +597,23 @@
             <!-- CENTER: CONTROLS & TIMELINE -->
             <div class="player-center-controls">
                 <div class="center-buttons-row">
-                    <button class="cyan-circle-btn" id="btn-shuffle" title="Shuffle Mode">
+                    <button class="cyan-circle-btn" id="btn-shuffle" title="Shuffle (S)" aria-label="Shuffle (S)">
                         <i class="fa-solid fa-shuffle"></i>
                     </button>
 
-                    <button class="player-btn-icon" id="btn-prev" title="Previous">
+                    <button class="player-btn-icon" id="btn-prev" title="Previous (←)" aria-label="Previous (←)">
                         <i class="fa-solid fa-backward-step"></i>
                     </button>
                     
-                    <button class="player-play-circle" id="btn-play-pause" title="Play / Pause">
+                    <button class="player-play-circle" id="btn-play-pause" title="Play / Pause (Space)" aria-label="Play / Pause (Space)">
                         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>
                     </button>
 
-                    <button class="player-btn-icon" id="btn-next" title="Next">
+                    <button class="player-btn-icon" id="btn-next" title="Next (→)" aria-label="Next (→)">
                         <i class="fa-solid fa-forward-step"></i>
                     </button>
 
-                    <button class="player-btn-icon" id="btn-repeat" title="Repeat Mode">
+                    <button class="player-btn-icon" id="btn-repeat" title="Repeat (R)" aria-label="Repeat (R)">
                         <i class="fa-solid fa-repeat"></i>
                     </button>
                 </div>
@@ -632,21 +632,21 @@
 
             <!-- RIGHT: UTILITIES & LYRICS TOGGLE -->
             <div class="player-right-actions">
-                <button class="action-icon-btn" id="player-fav-btn" title="Favorite">
+                <button class="action-icon-btn" id="player-fav-btn" title="Favorite" aria-label="Favorite">
                     <i class="fa-regular fa-heart"></i>
                 </button>
-                <button class="action-icon-btn" id="btn-queue" title="Queue">
+                <button class="action-icon-btn" id="btn-queue" title="Up Next Queue" aria-label="Up Next Queue">
                     <i class="fa-solid fa-list-ol"></i>
                     <span id="queue-badge" class="queue-badge" style="display: none;"></span>
                 </button>
-                <button class="action-icon-btn active" id="btn-toggle-lyrics" title="Toggle Lyrics Sidebar">
+                <button class="action-icon-btn active" id="btn-toggle-lyrics" title="Toggle Lyrics Panel (L)" aria-label="Toggle Lyrics Panel (L)">
                     <i class="fa-solid fa-music"></i>
                 </button>
-                <button class="action-icon-btn" id="btn-fullscreen-toggle" title="Fullscreen Lyrics">
+                <button class="action-icon-btn" id="btn-fullscreen-toggle" title="Fullscreen Lyrics (F)" aria-label="Fullscreen Lyrics (F)">
                     <i class="fa-solid fa-expand"></i>
                 </button>
                 <div class="volume-pop-wrapper">
-                    <button class="action-icon-btn" id="btn-volume" title="Volume & Boost (Up to 200%)">
+                    <button class="action-icon-btn" id="btn-volume" title="Volume &amp; Boost (M to Mute)" aria-label="Volume &amp; Boost (M to Mute)">
                         <i class="fa-solid fa-volume-high" id="btn-volume-icon"></i>
                         <span id="volume-boost-badge" class="volume-boost-badge" style="display: none;"></span>
                     </button>
@@ -673,7 +673,7 @@
                     </div>
                 </div>
                 <div class="sleep-pop-wrapper">
-                    <button class="action-icon-btn" id="btn-sleep-timer" title="Sleep Timer">
+                    <button class="action-icon-btn" id="btn-sleep-timer" title="Sleep Timer" aria-label="Sleep Timer">
                         <i class="fa-regular fa-clock"></i>
                         <span id="sleep-badge" class="sleep-badge" style="display: none;"></span>
                     </button>
