@@ -2751,21 +2751,51 @@ body.ui-apple-glass.lyrics-style-karaoke .lyric-line.active .k-word.k-done {
     color: #ffffff;
 }
 
-/* ONLY the single word currently being sung gets the smooth native-font clip-path reveal (LTR) */
+/* ONLY the single word currently being sung gets the soft-feathered (~12%) native-font gradient mask reveal (LTR) */
 body.ui-apple-glass.lyrics-style-karaoke .lyric-line.active .k-word.k-filling::after {
     content: attr(data-text);
     position: absolute;
-    inset: 0;
+    top: -0.35em;
+    bottom: -0.35em;
+    left: 0;
+    right: 0;
+    padding-top: 0.35em;
     color: #ffffff;
     pointer-events: none;
     user-select: none;
     white-space: nowrap;
-    clip-path: inset(-30% calc(100% - var(--w-fill, 0%)) -30% 0);
+    -webkit-mask-image: linear-gradient(
+        90deg,
+        #000 0%,
+        #000 calc(var(--w-fill, 0%) * 1.12 - 12%),
+        transparent calc(var(--w-fill, 0%) * 1.12),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        90deg,
+        #000 0%,
+        #000 calc(var(--w-fill, 0%) * 1.12 - 12%),
+        transparent calc(var(--w-fill, 0%) * 1.12),
+        transparent 100%
+    );
 }
 
-/* RTL (Arabic) smooth native-font clip-path reveal from right to left */
+/* RTL (Arabic) soft-feathered (~12%) native-font gradient mask reveal from right to left */
 body.ui-apple-glass.lyrics-style-karaoke .lyric-line.lyric-rtl.active .k-word.k-filling::after {
-    clip-path: inset(-30% 0 -30% calc(100% - var(--w-fill, 0%)));
+    -webkit-mask-image: linear-gradient(
+        270deg,
+        #000 0%,
+        #000 calc(var(--w-fill, 0%) * 1.12 - 12%),
+        transparent calc(var(--w-fill, 0%) * 1.12),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        270deg,
+        #000 0%,
+        #000 calc(var(--w-fill, 0%) * 1.12 - 12%),
+        transparent calc(var(--w-fill, 0%) * 1.12),
+        transparent 100%
+    );
 }
 
 body.ui-apple-glass.lyrics-style-karaoke.lyrics-size-sm .lyric-line.active { font-size: 16.5px; }
@@ -2898,16 +2928,46 @@ body.ui-apple-glass.lyrics-style-karaoke .fs-line.fs-current .k-word.k-done {
 body.ui-apple-glass.lyrics-style-karaoke .fs-line.fs-current .k-word.k-filling::after {
     content: attr(data-text);
     position: absolute;
-    inset: 0;
+    top: -0.35em;
+    bottom: -0.35em;
+    left: 0;
+    right: 0;
+    padding-top: 0.35em;
     color: #ffffff;
     pointer-events: none;
     user-select: none;
     white-space: nowrap;
-    clip-path: inset(-30% calc(100% - var(--w-fill, 0%)) -30% 0);
+    -webkit-mask-image: linear-gradient(
+        90deg,
+        #000 0%,
+        #000 calc(var(--w-fill, 0%) * 1.12 - 12%),
+        transparent calc(var(--w-fill, 0%) * 1.12),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        90deg,
+        #000 0%,
+        #000 calc(var(--w-fill, 0%) * 1.12 - 12%),
+        transparent calc(var(--w-fill, 0%) * 1.12),
+        transparent 100%
+    );
 }
 
 body.ui-apple-glass.lyrics-style-karaoke .fs-line.lyric-rtl.fs-current .k-word.k-filling::after {
-    clip-path: inset(-30% 0 -30% calc(100% - var(--w-fill, 0%)));
+    -webkit-mask-image: linear-gradient(
+        270deg,
+        #000 0%,
+        #000 calc(var(--w-fill, 0%) * 1.12 - 12%),
+        transparent calc(var(--w-fill, 0%) * 1.12),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        270deg,
+        #000 0%,
+        #000 calc(var(--w-fill, 0%) * 1.12 - 12%),
+        transparent calc(var(--w-fill, 0%) * 1.12),
+        transparent 100%
+    );
 }
 
 /* Auto RTL alignment & accent bar for Arabic / RTL lyric lines */
