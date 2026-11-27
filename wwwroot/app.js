@@ -753,8 +753,9 @@ class MelosikApp {
         this.initProgressDrag(this.el.progressContainer, this.el.progressFill, this.el.progressHandle);
 
         this.el.playerFavBtn.addEventListener('click', () => {
-            if (this.currentTrackIndex !== -1) {
-                this.toggleFav(this.songs[this.currentTrackIndex].id);
+            const cur = this.getCurrentTrack();
+            if (cur) {
+                this.toggleFav(cur.id);
             }
         });
 
@@ -1690,6 +1691,12 @@ class MelosikApp {
         let song = this.songs.find(s => s.id === h.id);
         if (!song && h.path) song = this.songs.find(s => s.filePath === h.path);
         return song || null;
+    }
+
+    getCurrentTrack() {
+        return (this.currentTrackIndex >= 0 && this.songs && this.songs[this.currentTrackIndex])
+            ? this.songs[this.currentTrackIndex]
+            : null;
     }
 
     isSameTrackSrc(currentSrc, fileUrl, filePath) {
@@ -2958,14 +2965,17 @@ class MelosikApp {
     }
 
     async confirmFetchedLyrics() {
-        if (this.currentTrackIndex === -1) return;
-        const songId = this.songs[this.currentTrackIndex].id;
+        const targetTrack = this.getCurrentTrack();
+        if (!targetTrack) return;
+        const songId = targetTrack.id;
         const text = this.el.lyricsFetchPreview ? this.el.lyricsFetchPreview.value : '';
         if (!text.trim()) return;
 
         await this.saveLyricsToDB(songId, text);
         this.closeLyricsFetchModal();
-        this.loadLyricsForCurrentTrack();
+        if (this.getCurrentTrack()?.id === songId) {
+            this.loadLyricsForCurrentTrack();
+        }
         this.showToast('Lyrics saved', 'fa-cloud-arrow-down');
     }
 
@@ -3640,8 +3650,9 @@ class MelosikApp {
     }
 
     openLyricsModal() {
-        if (this.currentTrackIndex === -1) return;
-        this.openLyricsModalForSong(this.songs[this.currentTrackIndex].id);
+        const cur = this.getCurrentTrack();
+        if (!cur) return;
+        this.openLyricsModalForSong(cur.id);
     }
 
     openLyricsModalForSong(songId) {
@@ -3663,15 +3674,16 @@ class MelosikApp {
     }
 
     async saveCurrentLyrics() {
+        const targetTrack = this.getCurrentTrack();
         const songId = (this._lyricsModalSongId !== undefined && this._lyricsModalSongId !== null)
             ? this._lyricsModalSongId
-            : (this.currentTrackIndex !== -1 ? this.songs[this.currentTrackIndex].id : null);
+            : (targetTrack ? targetTrack.id : null);
         if (!songId) return;
         const val = this.el.lyricsEditorInput.value;
 
         await this.saveLyricsToDB(songId, val);
         this.closeLyricsModal();
-        if (this.currentTrackIndex !== -1 && this.songs[this.currentTrackIndex].id === songId) {
+        if (this.getCurrentTrack()?.id === songId) {
             this.loadLyricsForCurrentTrack();
         }
         this.showToast('Lyrics saved', 'fa-floppy-disk');
@@ -3695,8 +3707,9 @@ class MelosikApp {
         if (!song) return;
         song.isFav = !song.isFav;
         this.saveSongToDB(song);
-        if (this.currentTrackIndex !== -1 && this.songs[this.currentTrackIndex].id === id) {
-            this.updatePlayerBarUI(this.songs[this.currentTrackIndex]);
+        const cur = this.getCurrentTrack();
+        if (cur && cur.id === id) {
+            this.updatePlayerBarUI(cur);
         }
 
         // Update heart buttons in-place without jumping scroll to the top
@@ -3767,7 +3780,7 @@ class MelosikApp {
         const song = list[index];
         if (!song || !this.el.contextMenu) return;
 
-        const isCurrent = (this.currentTrackIndex !== -1 && this.songs[this.currentTrackIndex].id === song.id);
+        const isCurrent = this.getCurrentTrack()?.id === song.id;
         const isUpNext = this.upNext.some(s => s.id === song.id);
 
         this._contextActions = {
@@ -3833,7 +3846,7 @@ class MelosikApp {
     toggleUpNext(songId) {
         const song = this.songs.find(s => s.id === songId);
         if (!song) return;
-        if (this.currentTrackIndex !== -1 && this.songs[this.currentTrackIndex].id === songId) {
+        if (this.getCurrentTrack()?.id === songId) {
             this.showToast('This song is already playing', 'fa-forward-step');
             return;
         }
@@ -4569,8 +4582,9 @@ class MelosikApp {
         this._viewList = list;
         if (this.el.tableHeader) this.el.tableHeader.style.display = 'none';
 
+        const currentId = this.getCurrentTrack()?.id ?? null;
         const rows = list.length ? list.map((song, i) => {
-            const isCurrent = (this.currentTrackIndex !== -1 && this.songs[this.currentTrackIndex].id === song.id);
+            const isCurrent = currentId !== null && currentId === song.id;
             return `
                 <div class="song-card-row ${isCurrent ? 'playing' : ''}" data-index="${i}" onclick="app.playIndex(${i})">
                     <div class="title-cell">
@@ -4705,8 +4719,9 @@ class MelosikApp {
             return;
         }
 
+        const currentId = this.getCurrentTrack()?.id ?? null;
         this.el.songsRowsList.innerHTML = histSongs.map(({ song, t }, i) => {
-            const isCurrent = (this.currentTrackIndex !== -1 && this.songs[this.currentTrackIndex].id === song.id);
+            const isCurrent = currentId !== null && currentId === song.id;
             const artHtml = song.coverArt
                 ? `<img src="${song.coverArt}" class="row-cover-art" alt="">`
                 : `<div class="row-cover-placeholder"><i class="fa-solid fa-music"></i></div>`;
