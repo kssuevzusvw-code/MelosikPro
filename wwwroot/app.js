@@ -5722,6 +5722,10 @@ class MelosikApp {
 
     applyTrackMarquee(wrapEl, text, extraClass = '') {
         if (!wrapEl) return;
+        if (wrapEl._marqueeAnim) {
+            try { wrapEl._marqueeAnim.cancel(); } catch { }
+            wrapEl._marqueeAnim = null;
+        }
         wrapEl.classList.remove('is-marquee-active');
         wrapEl.innerHTML = `<span class="row-title-text ${extraClass}" dir="auto">${this.escapeHtml(text)}</span>`;
 
@@ -5733,6 +5737,9 @@ class MelosikApp {
 
             if (textWidth > containerWidth + 4) {
                 const isPlayerTitle = extraClass === 'player-title-text';
+                const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+                if (isPlayerTitle && reducedMotion) return;
+
                 const trackClass = isPlayerTitle ? 'row-marquee-track player-marquee-track' : 'row-marquee-track';
                 wrapEl.innerHTML = `
                     <div class="${trackClass}">
@@ -5744,8 +5751,26 @@ class MelosikApp {
                 const firstSpan = track ? track.children[0] : null;
                 const spanWidth = firstSpan ? firstSpan.offsetWidth : 200;
                 const baseDuration = Math.max(6, (spanWidth + 36) / 28);
-                const duration = isPlayerTitle ? (baseDuration + 2) : baseDuration;
-                if (track) track.style.setProperty('--marquee-speed', `${duration.toFixed(2)}s`);
+
+                if (isPlayerTitle && track && typeof track.animate === 'function') {
+                    const pauseSeconds = 2;
+                    const totalSeconds = baseDuration + pauseSeconds;
+                    const pauseOffset = pauseSeconds / totalSeconds;
+                    wrapEl._marqueeAnim = track.animate(
+                        [
+                            { transform: 'translateX(0)', offset: 0 },
+                            { transform: 'translateX(0)', offset: pauseOffset },
+                            { transform: 'translateX(calc(-50% - 18px))', offset: 1 }
+                        ],
+                        {
+                            duration: Math.round(totalSeconds * 1000),
+                            iterations: Infinity,
+                            easing: 'linear'
+                        }
+                    );
+                } else if (track) {
+                    track.style.setProperty('--marquee-speed', `${baseDuration}s`);
+                }
                 wrapEl.classList.add('is-marquee-active');
             }
         });
