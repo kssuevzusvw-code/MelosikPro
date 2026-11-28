@@ -400,6 +400,10 @@
                     <i class="fa-solid fa-clock-rotate-left"></i>
                     <span>History</span>
                 </button>
+                <button class="top-tab" data-tab="download" title="Download">
+                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                    <span>Download</span>
+                </button>
             </nav>
 
             <!-- RIGHT SEARCH & SETTINGS -->
@@ -1212,6 +1216,37 @@
                 <button class="btn-secondary-sm" id="btn-cancel-edit-playlist">Cancel</button>
                 <button class="btn-primary-sm" id="btn-save-edit-playlist">
                     <i class="fa-solid fa-floppy-disk"></i> Save
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: DELETE PLAYLIST CONFIRMATION (Centered) -->
+    <div class="modal-overlay delete-confirm-overlay" id="delete-playlist-modal" style="display: none;">
+        <div class="modal-card delete-confirm-card">
+            <div class="delete-confirm-body">
+                <div class="delete-confirm-icon">
+                    <i class="fa-solid fa-trash-can"></i>
+                </div>
+                <h3 class="delete-confirm-title">Delete Playlist</h3>
+                <p class="delete-confirm-desc">Are you sure you want to permanently remove this playlist?</p>
+                <div class="delete-confirm-target">
+                    <div class="delete-confirm-target-icon"><i class="fa-solid fa-list-ul"></i></div>
+                    <div class="delete-confirm-target-info">
+                        <div class="delete-confirm-target-name" id="delete-playlist-name">Playlist</div>
+                        <div class="delete-confirm-target-meta" id="delete-playlist-meta">0 songs</div>
+                    </div>
+                </div>
+                <div class="delete-confirm-note">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Your audio files on disk will not be deleted.</span>
+                </div>
+            </div>
+            <div class="modal-footer delete-confirm-footer">
+                <button type="button" class="btn-secondary-sm" id="btn-cancel-delete-playlist">Cancel</button>
+                <button type="button" class="btn-danger-solid" id="btn-confirm-delete-playlist">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Delete Playlist</span>
                 </button>
             </div>
         </div>

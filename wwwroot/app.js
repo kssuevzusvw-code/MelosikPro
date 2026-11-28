@@ -994,14 +994,7 @@ class MelosikApp {
         }
         if (this.el.settingsShowLyrics) {
             this.el.settingsShowLyrics.addEventListener('change', () => {
-                localStorage.setItem('melosik_show_lyrics', this.el.settingsShowLyrics.checked ? '1' : '0');
-                if (this.el.settingsShowLyrics.checked) {
-                    this.el.lyricsSidebar.style.display = 'flex';
-                    this.el.btnToggleLyrics.classList.add('active');
-                } else {
-                    this.el.lyricsSidebar.style.display = 'none';
-                    this.el.btnToggleLyrics.classList.remove('active');
-                }
+                this.setLyricsSidebarVisible(this.el.settingsShowLyrics.checked, false);
             });
         }
         const btnThemeGlass = document.getElementById('btn-theme-glass');
@@ -1359,6 +1352,18 @@ class MelosikApp {
                             this.loadLyricsForCurrentTrack();
                         }
                     }
+                } else if (data && data.type === 'DOWNLOAD_PROGRESS') {
+                    this.handleDownloadProgress(data);
+                } else if (data && data.type === 'DOWNLOAD_COMPLETE') {
+                    this.handleDownloadComplete(data);
+                } else if (data && data.type === 'DOWNLOAD_ERROR') {
+                    this.handleDownloadError(data);
+                } else if (data && data.type === 'IMPORT_PROGRESS') {
+                    this.handleImportProgress(data);
+                } else if (data && data.type === 'IMPORT_COMPLETE') {
+                    this.handleImportComplete(data);
+                } else if (data && data.type === 'IMPORT_ERROR') {
+                    this.handleImportError(data);
                 } else if (data && data.type === 'PLAY_SONG') {
                     let index = -1;
                     if (data.filePath && this.songs) {
@@ -1840,8 +1845,9 @@ class MelosikApp {
         this.applyVolume(this.volume);
         // Lyrics panel
         if (localStorage.getItem('melosik_show_lyrics') === '0') {
-            this.el.lyricsSidebar.style.display = 'none';
-            this.el.btnToggleLyrics.classList.remove('active');
+            this.setLyricsSidebarVisible(false, true);
+        } else {
+            this.setLyricsSidebarVisible(true, true);
         }
         // History
         try {
@@ -2634,10 +2640,39 @@ class MelosikApp {
         this.showToast(this.audio.muted ? 'Muted' : `Volume: ${Math.round(this.volume * 100)}%${this.volume > 1.0 ? ' 🔥' : ''}`, this.audio.muted ? 'fa-volume-xmark' : 'fa-volume-high');
     }
 
+    setLyricsSidebarVisible(visible, instant = false) {
+        const sb = this.el.lyricsSidebar;
+        if (!sb) return;
+        const isGlass = document.body.classList.contains('ui-apple-glass');
+        if (instant) sb.classList.add('lyrics-no-anim');
+
+        if (isGlass) {
+            sb.style.display = 'flex';
+            sb.classList.toggle('lyrics-collapsed', !visible);
+        } else {
+            sb.classList.toggle('lyrics-collapsed', !visible);
+            sb.style.display = visible ? 'flex' : 'none';
+        }
+
+        if (instant) {
+            void sb.offsetWidth;
+            sb.classList.remove('lyrics-no-anim');
+        }
+
+        if (this.el.btnToggleLyrics) {
+            this.el.btnToggleLyrics.classList.toggle('active', !!visible);
+        }
+        if (this.el.settingsShowLyrics) {
+            this.el.settingsShowLyrics.checked = !!visible;
+        }
+        try { localStorage.setItem('melosik_show_lyrics', visible ? '1' : '0'); } catch { }
+    }
+
     toggleLyricsSidebar() {
-        const isVisible = this.el.lyricsSidebar.style.display !== 'none';
-        this.el.lyricsSidebar.style.display = isVisible ? 'none' : 'flex';
-        this.el.btnToggleLyrics.classList.toggle('active', !isVisible);
+        const sb = this.el.lyricsSidebar;
+        if (!sb) return;
+        const isCurrentlyVisible = !sb.classList.contains('lyrics-collapsed') && sb.style.display !== 'none';
+        this.setLyricsSidebarVisible(!isCurrentlyVisible, false);
     }
 
     toggleShuffle() {
@@ -4041,6 +4076,7 @@ class MelosikApp {
             case 'playlists': this.el.searchInput.placeholder = 'Search playlists...'; break;
             case 'favorites': this.el.searchInput.placeholder = 'Search favorites...'; break;
             case 'history': this.el.searchInput.placeholder = 'Search history...'; break;
+            case 'download': this.el.searchInput.placeholder = 'Search library...'; break;
             default: this.el.searchInput.placeholder = 'Search...'; break;
         }
     }
@@ -4053,6 +4089,16 @@ class MelosikApp {
         this.updateSearchPlaceholder();
 
         const tab = this.currentTab || 'songs';
+
+        if (tab === 'download') {
+            this.el.emptyState.style.display = 'none';
+            this.el.songsRowsList.style.display = 'flex';
+            if (this.el.tableHeader) this.el.tableHeader.style.display = 'none';
+            this.updateGlassViewHeader(tab);
+            this._batchState = null;
+            this.renderDownload();
+            return;
+        }
 
         if (!this.songs.length) {
             this.el.emptyState.style.display = 'flex';
@@ -4079,6 +4125,7 @@ class MelosikApp {
             case 'playlists': this.renderPlaylists(); break;
             case 'favorites': this.renderFavorites(); break;
             case 'history': this.renderHistory(); break;
+            case 'download': this.renderDownload(); break;
             default: this.renderSongs(); break;
         }
     }
@@ -4524,7 +4571,7 @@ class MelosikApp {
             <div class="playlists-section">
                 <div class="new-playlist-row wide">
                     <input type="text" id="new-playlist-input" placeholder="New playlist name...">
-                    <button class="btn-primary-sm" id="btn-new-playlist"><i class="fa-solid fa-plus"></i> Create Playlist</button>
+                    <button class="btn-primary-sm" id="btn-new-playlist" disabled><i class="fa-solid fa-plus"></i> Create Playlist</button>
                 </div>
                 <div class="tab-grid">
                     ${cards || '<div class="tab-empty-msg"><i class="fa-solid fa-list-ul"></i><p>' + (query ? 'No playlists match your search' : 'No playlists yet — create your first one above') + '</p></div>'}
@@ -4534,11 +4581,17 @@ class MelosikApp {
 
         const newInput = document.getElementById('new-playlist-input');
         const newBtn = document.getElementById('btn-new-playlist');
+        const syncCreateBtn = () => {
+            newBtn.disabled = !(newInput.value || '').trim();
+        };
+        syncCreateBtn();
+        newInput.addEventListener('input', syncCreateBtn);
         const create = async () => {
             const name = (newInput.value || '').trim();
             if (!name) return;
             await this.savePlaylistToDB({ name, songIds: [], songPaths: [] });
             newInput.value = '';
+            syncCreateBtn();
             this.render();
             this.showToast(`Playlist "${name}" created`, 'fa-list-ul');
         };
@@ -4687,16 +4740,52 @@ class MelosikApp {
     }
 
     async deletePlaylist(id) {
-        if (!confirm('Delete this playlist?')) return;
-        await this.deletePlaylistFromDB(id);
-        this.render();
-        this.showToast('Playlist deleted', 'fa-trash-can');
+        const playlists = await this.getPlaylistsFromDB();
+        const pl = playlists.find(p => p.id === id);
+        if (!pl) return;
+
+        const modal = document.getElementById('delete-playlist-modal');
+        const nameEl = document.getElementById('delete-playlist-name');
+        const metaEl = document.getElementById('delete-playlist-meta');
+        const cancelBtn = document.getElementById('btn-cancel-delete-playlist');
+        const confirmBtn = document.getElementById('btn-confirm-delete-playlist');
+
+        if (!modal || !confirmBtn || !cancelBtn) {
+            await this.deletePlaylistFromDB(id);
+            this.render();
+            return;
+        }
+
+        const songCount = this.getPlaylistSongs(pl).length;
+        if (nameEl) nameEl.textContent = pl.name || 'Untitled Playlist';
+        if (metaEl) metaEl.textContent = `${songCount} song${songCount === 1 ? '' : 's'}`;
+
+        const closeModal = () => {
+            modal.style.display = 'none';
+            document.removeEventListener('keydown', onKey);
+        };
+        const onKey = (e) => {
+            if (e.key === 'Escape') closeModal();
+        };
+
+        cancelBtn.onclick = closeModal;
+        modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+        confirmBtn.onclick = async () => {
+            closeModal();
+            await this.deletePlaylistFromDB(id);
+            if (this._openPlaylistId === id) this._openPlaylistId = null;
+            this.render();
+        };
+
+        document.addEventListener('keydown', onKey);
+        modal.style.display = 'flex';
     }
 
     renderHistory() {
         if (this.el.tableHeader) this.el.tableHeader.style.display = 'none';
 
-        const query = (this.el.searchInput.value || '').trim().toLowerCase();
+        const rawQuery = (this.el.searchInput.value || '').trim();
+        const query = rawQuery.toLowerCase();
         const histSongs = this.history
             .map(h => { const s = this.resolveHistorySong(h); return s ? { song: s, t: h.t } : null; })
             .filter(Boolean)
@@ -4725,15 +4814,22 @@ class MelosikApp {
             const artHtml = song.coverArt
                 ? `<img src="${song.coverArt}" class="row-cover-art" alt="">`
                 : `<div class="row-cover-placeholder"><i class="fa-solid fa-music"></i></div>`;
+            const titleHtml = rawQuery ? this.highlightSearchText(song.title, rawQuery) : this.escapeHtml(song.title);
+            const artistHtml = rawQuery ? this.highlightSearchText(song.artist || 'Unknown Artist', rawQuery) : this.escapeHtml(song.artist || 'Unknown Artist');
             return `
                 <div class="song-card-row ${isCurrent ? 'playing' : ''}" data-index="${i}" onclick="app.playIndex(${i})">
                     <div class="title-cell">
                         ${artHtml}
-                        <div class="row-title-wrapper">
-                            <span class="row-title-text ${isCurrent ? 'highlight-text' : ''}">${this.escapeHtml(song.title)}</span>
+                        <div class="row-title-stack">
+                            <div class="row-title-wrapper">
+                                <span class="row-title-text ${isCurrent ? 'highlight-text' : ''}">${titleHtml}</span>
+                            </div>
+                            <div class="row-sub-line">
+                                <span class="row-sub-artist">${artistHtml}</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="cell-text ${isCurrent ? 'highlight-text' : ''}">${this.escapeHtml(song.artist)}</div>
+                    <div class="cell-text ${isCurrent ? 'highlight-text' : ''}">${artistHtml}</div>
                     <div class="cell-text">${this.escapeHtml(song.album)}</div>
                     <div class="cell-text">${this.formatTimeAgo(t)}</div>
                     <div class="cell-text">${song.duration ? this.formatTime(song.duration) : '--:--'}</div>
@@ -4746,6 +4842,415 @@ class MelosikApp {
                 </div>
             `;
         }).join('');
+    }
+
+    /* ======================= Download (YouTube / Spotify) ======================= */
+
+    _detectDownloadSource(url) {
+        const u = (url || '').trim().toLowerCase();
+        if (!u) return null;
+        if (u.includes('youtube.com/') || u.includes('youtu.be/') || u.includes('music.youtube.com/')) return 'youtube';
+        if (u.includes('open.spotify.com/') || u.includes('spotify.com/')) return 'spotify';
+        return null;
+    }
+
+    renderDownload() {
+        if (this.el.tableHeader) this.el.tableHeader.style.display = 'none';
+        if (!this._downloadState) {
+            this._downloadState = {
+                busy: false,
+                percent: 0,
+                statusText: '',
+                statusType: '',
+                lastUrl: '',
+                format: localStorage.getItem('melosik_dl_format') || 'mp3',
+                history: [],
+                secretUnlocked: false,
+                secretClicks: 0,
+                secretLastClick: 0,
+                importUrl: localStorage.getItem('melosik_import_url') || '',
+                importSkipExisting: true,
+                importBusy: false,
+                importPercent: 0,
+                importStatusText: '',
+                importStatusType: ''
+            };
+        }
+        const st = this._downloadState;
+        const folderPath = this.currentFolderPath || localStorage.getItem('melosik_folder_path') || '';
+        const src = this._detectDownloadSource(st.lastUrl);
+        const validImportUrl = /^https?:\/\/.+/i.test((st.importUrl || '').trim());
+
+        const historyHtml = st.history.length
+            ? st.history.map(item => `
+                <div class="download-history-item">
+                    <div class="download-history-meta">
+                        <div class="download-history-title">${this.escapeHtml(item.title || item.fileName || 'Downloaded Track')}</div>
+                        <div class="download-history-sub">${this.escapeHtml(item.source === 'spotify' ? 'Spotify' : 'YouTube')} · ${this.escapeHtml(item.timeStr || '')}</div>
+                    </div>
+                    ${item.filePath ? `<button type="button" class="btn-secondary-sm" onclick="app.playDownloadedTrack('${encodeURIComponent(item.filePath)}')"><i class="fa-solid fa-play"></i> Play</button>` : ''}
+                </div>
+            `).join('')
+            : '<div class="tab-empty-msg" style="padding: 18px 0;"><i class="fa-solid fa-cloud-arrow-down"></i><p>Downloaded songs will appear here and are added automatically to your library</p></div>';
+
+        const secretImportHtml = st.secretUnlocked ? `
+                <div class="download-import-card" id="dl-secret-import-card">
+                    <div class="download-card-head">
+                        <div class="download-card-title">
+                            <i class="fa-solid fa-file-import"></i>
+                            <span>Import Shared Library</span>
+                            <span class="download-import-badge"><i class="fa-solid fa-key"></i> Secret</span>
+                        </div>
+                        <button type="button" class="icon-btn-sm" id="btn-hide-secret-import" title="Hide Import Panel" aria-label="Hide Import Panel">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <div class="download-input-row">
+                        <div class="download-url-wrap">
+                            <i class="fa-solid fa-server"></i>
+                            <input type="url" id="dl-import-url-input" placeholder="http://waleed-top.duckdns.org:8765/" value="${this.escapeHtml(st.importUrl)}" ${st.importBusy ? 'disabled' : ''}>
+                        </div>
+                        ${st.importBusy
+                            ? `<button type="button" class="btn-danger-solid download-submit-btn" id="btn-cancel-import"><i class="fa-solid fa-stop"></i><span>Stop</span></button>`
+                            : `<button type="button" class="btn-primary-sm download-submit-btn" id="btn-start-import" ${!validImportUrl || !folderPath ? 'disabled' : ''}><i class="fa-solid fa-download"></i><span>Import All</span></button>`}
+                    </div>
+
+                    <div class="download-import-options">
+                        <label class="download-import-check">
+                            <input type="checkbox" id="dl-import-skip-existing" ${st.importSkipExisting ? 'checked' : ''} ${st.importBusy ? 'disabled' : ''}>
+                            <span>Skip files already in your music folder</span>
+                        </label>
+                        <span>Downloads audio + lyrics (.lrc / .txt)</span>
+                    </div>
+
+                    <div class="download-status-box ${st.importStatusType === 'error' ? 'is-error' : (st.importStatusType === 'success' ? 'is-success' : '')}" id="dl-import-status-box" style="display: ${st.importStatusText ? 'flex' : 'none'};">
+                        <div class="download-status-top">
+                            <span id="dl-import-status-text">${this.escapeHtml(st.importStatusText)}</span>
+                            <span id="dl-import-status-pct">${st.importBusy || st.importPercent > 0 ? `${Math.round(st.importPercent)}%` : ''}</span>
+                        </div>
+                        <div class="download-progress-track">
+                            <div class="download-progress-fill" id="dl-import-progress-fill" style="width: ${Math.max(0, Math.min(100, st.importPercent))}%;"></div>
+                        </div>
+                    </div>
+                </div>
+        ` : '';
+
+        this.el.songsRowsList.innerHTML = `
+            <div class="download-page">
+                <div class="download-hero-card">
+                    <div class="download-card-head">
+                        <div class="download-card-title dl-secret-trigger" id="dl-secret-trigger">
+                            <i class="fa-solid fa-cloud-arrow-down"></i>
+                            <span>Download Audio Track</span>
+                        </div>
+                        <div class="download-source-badges">
+                            <span class="dl-source-pill ${src === 'youtube' ? 'active-yt' : ''}" id="dl-pill-yt">
+                                <i class="fa-brands fa-youtube"></i> YouTube
+                            </span>
+                            <span class="dl-source-pill ${src === 'spotify' ? 'active-sp' : ''}" id="dl-pill-sp">
+                                <i class="fa-brands fa-spotify"></i> Spotify
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="download-input-row">
+                        <div class="download-url-wrap">
+                            <i class="fa-solid fa-link"></i>
+                            <input type="url" id="dl-url-input" placeholder="Paste a YouTube or Spotify song URL..." value="${this.escapeHtml(st.lastUrl)}" ${st.busy ? 'disabled' : ''}>
+                        </div>
+                        <select id="dl-format-select" class="download-format-select" ${st.busy ? 'disabled' : ''}>
+                            <option value="mp3" ${st.format === 'mp3' ? 'selected' : ''}>MP3</option>
+                            <option value="m4a" ${st.format === 'm4a' ? 'selected' : ''}>M4A</option>
+                            <option value="flac" ${st.format === 'flac' ? 'selected' : ''}>FLAC</option>
+                        </select>
+                        <button type="button" class="btn-primary-sm download-submit-btn" id="btn-start-download" ${st.busy || !src || !folderPath ? 'disabled' : ''}>
+                            <i class="fa-solid ${st.busy ? 'fa-spinner fa-spin' : 'fa-download'}"></i>
+                            <span>${st.busy ? 'Downloading...' : 'Download'}</span>
+                        </button>
+                    </div>
+
+                    <div class="download-folder-bar">
+                        <div class="download-folder-path">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <span>${folderPath ? this.escapeHtml(folderPath) : 'No music folder selected yet'}</span>
+                        </div>
+                        <button type="button" class="btn-secondary-sm" id="btn-dl-choose-folder">
+                            <i class="fa-solid fa-folder-plus"></i> ${folderPath ? 'Change Folder' : 'Choose Folder'}
+                        </button>
+                    </div>
+
+                    <div class="download-status-box ${st.statusType === 'error' ? 'is-error' : (st.statusType === 'success' ? 'is-success' : '')}" id="dl-status-box" style="display: ${st.statusText ? 'flex' : 'none'};">
+                        <div class="download-status-top">
+                            <span id="dl-status-text">${this.escapeHtml(st.statusText)}</span>
+                            <span id="dl-status-pct">${st.busy || st.percent > 0 ? `${Math.round(st.percent)}%` : ''}</span>
+                        </div>
+                        <div class="download-progress-track">
+                            <div class="download-progress-fill" id="dl-progress-fill" style="width: ${Math.max(0, Math.min(100, st.percent))}%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                ${secretImportHtml}
+
+                <div class="download-history-card">
+                    <div class="download-card-head">
+                        <div class="download-card-title">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span>Recent Downloads</span>
+                        </div>
+                    </div>
+                    <div class="download-history-list">${historyHtml}</div>
+                </div>
+            </div>
+        `;
+
+        const secretTrigger = document.getElementById('dl-secret-trigger');
+        if (secretTrigger) {
+            secretTrigger.addEventListener('click', () => {
+                const now = Date.now();
+                if (now - st.secretLastClick > 2500) st.secretClicks = 0;
+                st.secretLastClick = now;
+                st.secretClicks += 1;
+                if (st.secretClicks >= 5) {
+                    st.secretClicks = 0;
+                    st.secretUnlocked = !st.secretUnlocked;
+                    this.renderDownload();
+                }
+            });
+        }
+
+        const hideSecretBtn = document.getElementById('btn-hide-secret-import');
+        if (hideSecretBtn) {
+            hideSecretBtn.addEventListener('click', () => {
+                st.secretUnlocked = false;
+                this.renderDownload();
+            });
+        }
+
+        const importUrlInput = document.getElementById('dl-import-url-input');
+        const importSkipChk = document.getElementById('dl-import-skip-existing');
+        const startImportBtn = document.getElementById('btn-start-import');
+        const cancelImportBtn = document.getElementById('btn-cancel-import');
+
+        if (importUrlInput && startImportBtn) {
+            const syncImportBtn = () => {
+                st.importUrl = (importUrlInput.value || '').trim();
+                const ok = /^https?:\/\/.+/i.test(st.importUrl);
+                const curFolder = this.currentFolderPath || localStorage.getItem('melosik_folder_path') || '';
+                startImportBtn.disabled = st.importBusy || !ok || !curFolder;
+            };
+            importUrlInput.addEventListener('input', syncImportBtn);
+            importUrlInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !startImportBtn.disabled) this.startLibraryImport();
+            });
+        }
+        if (importSkipChk) {
+            importSkipChk.addEventListener('change', () => {
+                st.importSkipExisting = !!importSkipChk.checked;
+            });
+        }
+        if (startImportBtn) startImportBtn.addEventListener('click', () => this.startLibraryImport());
+        if (cancelImportBtn) cancelImportBtn.addEventListener('click', () => this.cancelLibraryImport());
+
+        const urlInput = document.getElementById('dl-url-input');
+        const fmtSelect = document.getElementById('dl-format-select');
+        const dlBtn = document.getElementById('btn-start-download');
+        const folderBtn = document.getElementById('btn-dl-choose-folder');
+        const pillYt = document.getElementById('dl-pill-yt');
+        const pillSp = document.getElementById('dl-pill-sp');
+
+        const syncDlUI = () => {
+            const val = (urlInput.value || '').trim();
+            st.lastUrl = val;
+            const detected = this._detectDownloadSource(val);
+            if (pillYt) pillYt.classList.toggle('active-yt', detected === 'youtube');
+            if (pillSp) pillSp.classList.toggle('active-sp', detected === 'spotify');
+            const curFolder = this.currentFolderPath || localStorage.getItem('melosik_folder_path') || '';
+            dlBtn.disabled = st.busy || !detected || !curFolder;
+        };
+
+        if (urlInput) {
+            urlInput.addEventListener('input', syncDlUI);
+            urlInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !dlBtn.disabled) this.startTrackDownload();
+            });
+        }
+        if (fmtSelect) {
+            fmtSelect.addEventListener('change', () => {
+                st.format = fmtSelect.value;
+                try { localStorage.setItem('melosik_dl_format', st.format); } catch { }
+            });
+        }
+        if (dlBtn) dlBtn.addEventListener('click', () => this.startTrackDownload());
+        if (folderBtn) folderBtn.addEventListener('click', () => this.chooseFolder());
+    }
+
+    startTrackDownload() {
+        if (!this._downloadState || this._downloadState.busy) return;
+        const url = (this._downloadState.lastUrl || '').trim();
+        const source = this._detectDownloadSource(url);
+        const folderPath = this.currentFolderPath || localStorage.getItem('melosik_folder_path') || '';
+        if (!source || !folderPath) return;
+
+        if (!(window.chrome && window.chrome.webview)) {
+            this._downloadState.statusType = 'error';
+            this._downloadState.statusText = 'Download requires the Windows desktop app.';
+            this.renderDownload();
+            return;
+        }
+
+        this._downloadState.busy = true;
+        this._downloadState.percent = 4;
+        this._downloadState.statusType = '';
+        this._downloadState.statusText = source === 'spotify'
+            ? 'Resolving Spotify track and starting download...'
+            : 'Fetching YouTube audio stream...';
+        this.renderDownload();
+
+        window.chrome.webview.postMessage(JSON.stringify({
+            type: 'DOWNLOAD_TRACK',
+            url,
+            source,
+            format: this._downloadState.format || 'mp3',
+            folderPath
+        }));
+    }
+
+    handleDownloadProgress(data) {
+        if (!this._downloadState) return;
+        this._downloadState.busy = true;
+        if (typeof data.percent === 'number' && isFinite(data.percent)) {
+            this._downloadState.percent = Math.max(0, Math.min(100, data.percent));
+        }
+        if (data.message) this._downloadState.statusText = data.message;
+        this._downloadState.statusType = '';
+
+        const box = document.getElementById('dl-status-box');
+        const txt = document.getElementById('dl-status-text');
+        const pct = document.getElementById('dl-status-pct');
+        const fill = document.getElementById('dl-progress-fill');
+        if (box) {
+            box.style.display = 'flex';
+            box.classList.remove('is-error', 'is-success');
+        }
+        if (txt) txt.textContent = this._downloadState.statusText;
+        if (pct) pct.textContent = `${Math.round(this._downloadState.percent)}%`;
+        if (fill) fill.style.width = `${this._downloadState.percent}%`;
+    }
+
+    handleDownloadComplete(data) {
+        if (!this._downloadState) return;
+        this._downloadState.busy = false;
+        this._downloadState.percent = 100;
+        this._downloadState.statusType = 'success';
+        this._downloadState.statusText = `Saved to your music folder: ${data.title || data.fileName || 'Track'}`;
+        this._downloadState.lastUrl = '';
+        this._downloadState.history.unshift({
+            title: data.title || data.fileName || 'Downloaded Track',
+            fileName: data.fileName || '',
+            filePath: data.filePath || '',
+            source: data.source || 'youtube',
+            timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        if (this._downloadState.history.length > 20) this._downloadState.history.length = 20;
+        if (this.currentTab === 'download') this.renderDownload();
+    }
+
+    handleDownloadError(data) {
+        if (!this._downloadState) return;
+        this._downloadState.busy = false;
+        this._downloadState.statusType = 'error';
+        this._downloadState.statusText = data.message || 'Download failed. Please check the URL and try again.';
+        if (this.currentTab === 'download') this.renderDownload();
+    }
+
+    playDownloadedTrack(encodedPath) {
+        const target = decodeURIComponent(encodedPath || '').trim().toLowerCase().replace(/\\/g, '/');
+        if (!target) return;
+        const idx = this.songs.findIndex(s => s.filePath && s.filePath.trim().toLowerCase().replace(/\\/g, '/') === target);
+        if (idx !== -1) {
+            this.playQueue(this.songs, idx);
+        }
+    }
+
+    startLibraryImport() {
+        if (!this._downloadState || this._downloadState.importBusy) return;
+        const url = (this._downloadState.importUrl || '').trim();
+        const folderPath = this.currentFolderPath || localStorage.getItem('melosik_folder_path') || '';
+        if (!/^https?:\/\/.+/i.test(url) || !folderPath) return;
+
+        try { localStorage.setItem('melosik_import_url', url); } catch { }
+
+        if (!(window.chrome && window.chrome.webview)) {
+            this._downloadState.importStatusType = 'error';
+            this._downloadState.importStatusText = 'Library import requires the Windows desktop app.';
+            this.renderDownload();
+            return;
+        }
+
+        this._downloadState.importBusy = true;
+        this._downloadState.importPercent = 2;
+        this._downloadState.importStatusType = '';
+        this._downloadState.importStatusText = 'Connecting to share server...';
+        this.renderDownload();
+
+        window.chrome.webview.postMessage(JSON.stringify({
+            type: 'IMPORT_FROM_SHARE',
+            url,
+            folderPath,
+            skipExisting: !!this._downloadState.importSkipExisting
+        }));
+    }
+
+    cancelLibraryImport() {
+        if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage(JSON.stringify({ type: 'CANCEL_IMPORT_SHARE' }));
+        }
+    }
+
+    handleImportProgress(data) {
+        if (!this._downloadState) return;
+        this._downloadState.importBusy = true;
+        if (typeof data.percent === 'number' && isFinite(data.percent)) {
+            this._downloadState.importPercent = Math.max(0, Math.min(100, data.percent));
+        }
+        if (data.message) this._downloadState.importStatusText = data.message;
+        this._downloadState.importStatusType = '';
+
+        const box = document.getElementById('dl-import-status-box');
+        const txt = document.getElementById('dl-import-status-text');
+        const pct = document.getElementById('dl-import-status-pct');
+        const fill = document.getElementById('dl-import-progress-fill');
+        if (box) {
+            box.style.display = 'flex';
+            box.classList.remove('is-error', 'is-success');
+        }
+        if (txt) txt.textContent = this._downloadState.importStatusText;
+        if (pct) pct.textContent = `${Math.round(this._downloadState.importPercent)}%`;
+        if (fill) fill.style.width = `${this._downloadState.importPercent}%`;
+    }
+
+    handleImportComplete(data) {
+        if (!this._downloadState) return;
+        this._downloadState.importBusy = false;
+        this._downloadState.importPercent = 100;
+        this._downloadState.importStatusType = 'success';
+        const dl = data.downloaded || 0;
+        const sk = data.skipped || 0;
+        const cancelled = !!data.cancelled;
+        this._downloadState.importStatusText = cancelled
+            ? `Import stopped — ${dl} downloaded, ${sk} skipped.`
+            : `Import complete — ${dl} file${dl === 1 ? '' : 's'} downloaded${sk ? `, ${sk} already existed` : ''}.`;
+        if (this.currentTab === 'download') this.renderDownload();
+    }
+
+    handleImportError(data) {
+        if (!this._downloadState) return;
+        this._downloadState.importBusy = false;
+        this._downloadState.importStatusType = 'error';
+        this._downloadState.importStatusText = data.message || 'Could not connect to share server.';
+        if (this.currentTab === 'download') this.renderDownload();
     }
 
     /* ======================= Playlists modal ======================= */
@@ -5205,7 +5710,8 @@ class MelosikApp {
             albums: ['LIBRARY', 'Albums'],
             playlists: ['COLLECTIONS', 'Playlists'],
             favorites: ['LIKED TRACKS', 'Favorites'],
-            history: ['RECENTLY PLAYED', 'History']
+            history: ['RECENTLY PLAYED', 'History'],
+            download: ['TOOLS', 'Download']
         }[tab] || ['LIBRARY', 'Songs'];
         kickerEl.textContent = meta[0];
         titleEl.textContent = meta[1];

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Collections.Generic;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
@@ -830,6 +831,27 @@ namespace MelosikProApp
                                 string? publicUrl = root.TryGetProperty("publicUrl", out var puProp) ? puProp.GetString() : null;
                                 bool manual = root.TryGetProperty("manual", out var manProp) && manProp.GetBoolean();
                                 _ = CheckForUpdatesAsync(publicUrl, manual);
+                            }
+                            else if (typeStr == "DOWNLOAD_TRACK")
+                            {
+                                string url = root.TryGetProperty("url", out var urlProp) ? (urlProp.GetString() ?? "") : "";
+                                string source = root.TryGetProperty("source", out var srcProp) ? (srcProp.GetString() ?? "youtube") : "youtube";
+                                string format = root.TryGetProperty("format", out var fmtProp) ? (fmtProp.GetString() ?? "mp3") : "mp3";
+                                string folder = root.TryGetProperty("folderPath", out var fpDlProp) ? (fpDlProp.GetString() ?? "") : "";
+                                if (string.IsNullOrWhiteSpace(folder)) folder = currentMusicFolder;
+                                _ = DownloadTrackAsync(url, source, format, folder);
+                            }
+                            else if (typeStr == "IMPORT_FROM_SHARE")
+                            {
+                                string url = root.TryGetProperty("url", out var urlProp) ? (urlProp.GetString() ?? "") : "";
+                                string folder = root.TryGetProperty("folderPath", out var fpImpProp) ? (fpImpProp.GetString() ?? "") : "";
+                                bool skipExisting = !root.TryGetProperty("skipExisting", out var skipProp) || skipProp.GetBoolean();
+                                if (string.IsNullOrWhiteSpace(folder)) folder = currentMusicFolder;
+                                _ = ImportFromShareServerAsync(url, folder, skipExisting);
+                            }
+                            else if (typeStr == "CANCEL_IMPORT_SHARE")
+                            {
+                                try { _importCts?.Cancel(); } catch { }
                             }
                             else if (typeStr == "INSTALL_UPDATE")
                             {
@@ -1750,6 +1772,499 @@ del ""%~f0""
             finally
             {
                 Interlocked.Exchange(ref _isInstallingUpdate, 0);
+            }
+        }
+
+        /* ======================= Track Downloader (YouTube & Spotify) ======================= */
+        private int _isDownloadingTrack = 0;
+
+        private static string? FindToolExecutable(string exeName)
+        {
+            string fileName = exeName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? exeName : exeName + ".exe";
+            string pathEnv = Environment.GetEnvironmentVariable("PATH") ?? "";
+            foreach (string dir in pathEnv.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+            {
+                try
+                {
+                    string candidate = Path.Combine(dir.Trim(), fileName);
+                    if (System.IO.File.Exists(candidate)) return candidate;
+                }
+                catch { }
+            }
+
+            string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var extraDirs = new List<string>
+            {
+                AppDomain.CurrentDomain.BaseDirectory,
+                Path.Combine(localApp, "Programs", "Python", "Python314", "Scripts"),
+                Path.Combine(localApp, "Programs", "Python", "Python313", "Scripts"),
+                Path.Combine(localApp, "Programs", "Python", "Python312", "Scripts"),
+                Path.Combine(localApp, "Programs", "Python", "Python311", "Scripts"),
+                Path.Combine(localApp, "Microsoft", "WinGet", "Links")
+            };
+
+            foreach (string dir in extraDirs)
+            {
+                try
+                {
+                    string candidate = Path.Combine(dir, fileName);
+                    if (System.IO.File.Exists(candidate)) return candidate;
+                }
+                catch { }
+            }
+
+            // Check WinGet packages folder for ffmpeg if needed
+            if (exeName.Equals("ffmpeg", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    string wingetPkgs = Path.Combine(localApp, "Microsoft", "WinGet", "Packages");
+                    if (Directory.Exists(wingetPkgs))
+                    {
+                        var found = Directory.GetFiles(wingetPkgs, "ffmpeg.exe", SearchOption.AllDirectories).FirstOrDefault();
+                        if (!string.IsNullOrEmpty(found)) return found;
+                    }
+                }
+                catch { }
+            }
+
+            return null;
+        }
+
+        private static async Task<(string query, string displayTitle)?> ResolveSpotifyTrackInfoAsync(string spotifyUrl)
+        {
+            try
+            {
+                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+
+                // 1) Fetch Spotify page HTML to extract both title and artist cleanly from <title> / og:description
+                string html = await http.GetStringAsync(spotifyUrl);
+                string ogTitle = "";
+                string ogDesc = "";
+
+                var mTitle = Regex.Match(html, "<meta\\s+property=\"og:title\"\\s+content=\"([^\"]+)\"", RegexOptions.IgnoreCase);
+                if (mTitle.Success) ogTitle = WebUtility.HtmlDecode(mTitle.Groups[1].Value).Trim();
+
+                var mDesc = Regex.Match(html, "<meta\\s+property=\"og:description\"\\s+content=\"([^\"]+)\"", RegexOptions.IgnoreCase);
+                if (mDesc.Success) ogDesc = WebUtility.HtmlDecode(mDesc.Groups[1].Value).Trim();
+
+                string artist = "";
+                if (!string.IsNullOrWhiteSpace(ogDesc))
+                {
+                    // Format is usually: "Artist · Song · 2022" or "Listen to X on Spotify. Artist · Song · 2022."
+                    string cleanDesc = ogDesc;
+                    int dotIdx = cleanDesc.IndexOf("Spotify.", StringComparison.OrdinalIgnoreCase);
+                    if (dotIdx >= 0) cleanDesc = cleanDesc.Substring(dotIdx + 8).Trim();
+                    string[] parts = cleanDesc.Split('·');
+                    if (parts.Length >= 1) artist = parts[0].Trim();
+                }
+
+                if (string.IsNullOrWhiteSpace(ogTitle))
+                {
+                    // Fallback to public oEmbed endpoint
+                    string oembedJson = await http.GetStringAsync($"https://open.spotify.com/oembed?url={Uri.EscapeDataString(spotifyUrl)}");
+                    using var doc = JsonDocument.Parse(oembedJson);
+                    if (doc.RootElement.TryGetProperty("title", out var tProp))
+                    {
+                        ogTitle = (tProp.GetString() ?? "").Trim();
+                    }
+                }
+
+                if (!string.IsNullOrWhiteSpace(ogTitle))
+                {
+                    string display = !string.IsNullOrWhiteSpace(artist) ? $"{artist} - {ogTitle}" : ogTitle;
+                    string query = !string.IsNullOrWhiteSpace(artist) ? $"{artist} - {ogTitle} audio" : $"{ogTitle} audio";
+                    return (query, display);
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        private async Task DownloadTrackAsync(string url, string source, string format, string folderPath)
+        {
+            if (Interlocked.CompareExchange(ref _isDownloadingTrack, 1, 0) != 0)
+            {
+                PostUpdateMessage(new { type = "DOWNLOAD_ERROR", message = "Another download is already in progress." });
+                return;
+            }
+
+            try
+            {
+                url = (url ?? "").Trim();
+                format = (format ?? "mp3").Trim().ToLowerInvariant();
+                if (format != "mp3" && format != "m4a" && format != "flac") format = "mp3";
+
+                if (string.IsNullOrWhiteSpace(url) || (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+                {
+                    PostUpdateMessage(new { type = "DOWNLOAD_ERROR", message = "Please enter a valid YouTube or Spotify URL." });
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath))
+                {
+                    PostUpdateMessage(new { type = "DOWNLOAD_ERROR", message = "Please choose a valid music folder first." });
+                    return;
+                }
+
+                string? ytdlp = FindToolExecutable("yt-dlp");
+                string? ffmpeg = FindToolExecutable("ffmpeg");
+                string? spotdl = FindToolExecutable("spotdl");
+
+                if (string.IsNullOrEmpty(ytdlp) && !(source == "spotify" && !string.IsNullOrEmpty(spotdl)))
+                {
+                    PostUpdateMessage(new { type = "DOWNLOAD_ERROR", message = "yt-dlp was not found on this PC. Install it with: pip install yt-dlp" });
+                    return;
+                }
+
+                var audioExts = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".mp3", ".m4a", ".flac", ".wav", ".ogg", ".opus" };
+                var beforeFiles = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+                foreach (string f in Directory.GetFiles(folderPath))
+                {
+                    if (audioExts.Contains(Path.GetExtension(f)))
+                    {
+                        beforeFiles[f] = System.IO.File.GetLastWriteTimeUtc(f);
+                    }
+                }
+
+                string targetArg = url;
+                string displayLabel = "";
+                bool useSpotdlDirect = false;
+
+                if (source == "spotify")
+                {
+                    PostUpdateMessage(new { type = "DOWNLOAD_PROGRESS", percent = 8, message = "Reading Spotify track metadata..." });
+                    var info = await ResolveSpotifyTrackInfoAsync(url);
+                    if (info.HasValue && !string.IsNullOrEmpty(ytdlp))
+                    {
+                        displayLabel = info.Value.displayTitle;
+                        targetArg = $"ytsearch1:{info.Value.query}";
+                        PostUpdateMessage(new { type = "DOWNLOAD_PROGRESS", percent = 15, message = $"Downloading: {displayLabel}" });
+                    }
+                    else if (!string.IsNullOrEmpty(spotdl))
+                    {
+                        useSpotdlDirect = true;
+                        PostUpdateMessage(new { type = "DOWNLOAD_PROGRESS", percent = 15, message = "Downloading via spotDL..." });
+                    }
+                    else
+                    {
+                        PostUpdateMessage(new { type = "DOWNLOAD_ERROR", message = "Could not resolve this Spotify link. Make sure it is a public Spotify track URL." });
+                        return;
+                    }
+                }
+                else
+                {
+                    PostUpdateMessage(new { type = "DOWNLOAD_PROGRESS", percent = 10, message = "Fetching YouTube audio..." });
+                }
+
+                string exePath;
+                var argsList = new List<string>();
+
+                if (useSpotdlDirect && !string.IsNullOrEmpty(spotdl))
+                {
+                    exePath = spotdl;
+                    argsList.Add("download");
+                    argsList.Add(url);
+                    argsList.Add("--output");
+                    argsList.Add(folderPath);
+                    argsList.Add("--format");
+                    argsList.Add(format);
+                }
+                else
+                {
+                    exePath = ytdlp!;
+                    argsList.Add("-x");
+                    argsList.Add("--audio-format");
+                    argsList.Add(format);
+                    argsList.Add("--audio-quality");
+                    argsList.Add("0");
+                    argsList.Add("--no-playlist");
+                    argsList.Add("--newline");
+                    argsList.Add("--progress");
+                    if (!string.IsNullOrEmpty(ffmpeg))
+                    {
+                        argsList.Add("--ffmpeg-location");
+                        argsList.Add(Path.GetDirectoryName(ffmpeg)!);
+                        argsList.Add("--embed-thumbnail");
+                        argsList.Add("--add-metadata");
+                    }
+                    argsList.Add("-o");
+                    argsList.Add(Path.Combine(folderPath, "%(title)s.%(ext)s"));
+                    argsList.Add(targetArg);
+                }
+
+                var psi = new ProcessStartInfo
+                {
+                    FileName = exePath,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    StandardOutputEncoding = Encoding.UTF8,
+                    StandardErrorEncoding = Encoding.UTF8
+                };
+                foreach (string a in argsList) psi.ArgumentList.Add(a);
+
+                var lastErrLines = new Queue<string>();
+                var pctRegex = new Regex(@"(\d{1,3}(?:\.\d+)?)%", RegexOptions.Compiled);
+
+                using (var proc = new Process { StartInfo = psi })
+                {
+                    proc.OutputDataReceived += (s, ev) =>
+                    {
+                        if (string.IsNullOrWhiteSpace(ev.Data)) return;
+                        string line = ev.Data.Trim();
+                        var m = pctRegex.Match(line);
+                        if (m.Success && double.TryParse(m.Groups[1].Value, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double rawPct))
+                        {
+                            double mapped = 15.0 + (Math.Max(0, Math.Min(100, rawPct)) * 0.75);
+                            string msg = string.IsNullOrEmpty(displayLabel)
+                                ? $"Downloading audio... {rawPct:0.0}%"
+                                : $"Downloading {displayLabel}... {rawPct:0.0}%";
+                            PostUpdateMessage(new { type = "DOWNLOAD_PROGRESS", percent = mapped, message = msg });
+                        }
+                        else if (line.Contains("[ExtractAudio]", StringComparison.OrdinalIgnoreCase) || line.Contains("[EmbedThumbnail]", StringComparison.OrdinalIgnoreCase))
+                        {
+                            PostUpdateMessage(new { type = "DOWNLOAD_PROGRESS", percent = 94, message = $"Converting to {format.ToUpperInvariant()} & embedding cover..." });
+                        }
+                    };
+
+                    proc.ErrorDataReceived += (s, ev) =>
+                    {
+                        if (string.IsNullOrWhiteSpace(ev.Data)) return;
+                        lock (lastErrLines)
+                        {
+                            lastErrLines.Enqueue(ev.Data.Trim());
+                            if (lastErrLines.Count > 5) lastErrLines.Dequeue();
+                        }
+                    };
+
+                    proc.Start();
+                    proc.BeginOutputReadLine();
+                    proc.BeginErrorReadLine();
+                    await proc.WaitForExitAsync();
+
+                    if (proc.ExitCode != 0)
+                    {
+                        string errDetail;
+                        lock (lastErrLines) { errDetail = string.Join(" ", lastErrLines); }
+                        if (errDetail.Length > 180) errDetail = errDetail.Substring(0, 180) + "...";
+                        PostUpdateMessage(new
+                        {
+                            type = "DOWNLOAD_ERROR",
+                            message = string.IsNullOrWhiteSpace(errDetail)
+                                ? "Download failed. Please verify the URL and try again."
+                                : $"Download failed: {errDetail}"
+                        });
+                        return;
+                    }
+                }
+
+                // Detect the newly written audio file in the user's music folder
+                string? savedFile = null;
+                DateTime newestTime = DateTime.MinValue;
+                foreach (string f in Directory.GetFiles(folderPath))
+                {
+                    if (!audioExts.Contains(Path.GetExtension(f))) continue;
+                    DateTime wt = System.IO.File.GetLastWriteTimeUtc(f);
+                    if (!beforeFiles.TryGetValue(f, out DateTime prevWt) || wt > prevWt)
+                    {
+                        if (wt > newestTime)
+                        {
+                            newestTime = wt;
+                            savedFile = f;
+                        }
+                    }
+                }
+
+                string fileName = !string.IsNullOrEmpty(savedFile) ? Path.GetFileName(savedFile) : "";
+                string finalTitle = !string.IsNullOrWhiteSpace(displayLabel)
+                    ? displayLabel
+                    : (!string.IsNullOrEmpty(savedFile) ? Path.GetFileNameWithoutExtension(savedFile) : "Downloaded Track");
+
+                PostUpdateMessage(new { type = "DOWNLOAD_PROGRESS", percent = 98, message = "Updating your music library..." });
+                RescanAndSendFolderSongs(folderPath);
+
+                PostUpdateMessage(new
+                {
+                    type = "DOWNLOAD_COMPLETE",
+                    title = finalTitle,
+                    fileName = fileName,
+                    filePath = savedFile ?? "",
+                    source = source
+                });
+            }
+            catch (Exception ex)
+            {
+                PostUpdateMessage(new { type = "DOWNLOAD_ERROR", message = $"Download error: {ex.Message}" });
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _isDownloadingTrack, 0);
+            }
+        }
+
+        /* ======================= Secret Share Server Importer ======================= */
+        private int _isImportingShare = 0;
+        private CancellationTokenSource? _importCts = null;
+
+        private async Task ImportFromShareServerAsync(string baseUrl, string folderPath, bool skipExisting)
+        {
+            if (Interlocked.CompareExchange(ref _isImportingShare, 1, 0) != 0)
+            {
+                PostUpdateMessage(new { type = "IMPORT_ERROR", message = "An import is already in progress." });
+                return;
+            }
+
+            _importCts?.Dispose();
+            _importCts = new CancellationTokenSource();
+            var ct = _importCts.Token;
+
+            try
+            {
+                baseUrl = (baseUrl ?? "").Trim().TrimEnd('/');
+                if (!baseUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !baseUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                {
+                    PostUpdateMessage(new { type = "IMPORT_ERROR", message = "Please enter a valid http:// or https:// server URL." });
+                    return;
+                }
+                if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath))
+                {
+                    PostUpdateMessage(new { type = "IMPORT_ERROR", message = "Please choose a valid music folder first." });
+                    return;
+                }
+
+                using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+                PostUpdateMessage(new { type = "IMPORT_PROGRESS", percent = 3, message = "Fetching song & lyrics list from server..." });
+
+                string manifestJson = await http.GetStringAsync($"{baseUrl}/api/manifest", ct);
+                using var doc = JsonDocument.Parse(manifestJson);
+                if (!doc.RootElement.TryGetProperty("files", out var filesElem) || filesElem.ValueKind != JsonValueKind.Array)
+                {
+                    PostUpdateMessage(new { type = "IMPORT_ERROR", message = "Invalid server response — make sure melosik_share_server.py is running." });
+                    return;
+                }
+
+                var allowedExts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    ".mp3", ".m4a", ".flac", ".wav", ".ogg", ".opus", ".lrc", ".txt"
+                };
+
+                var fileEntries = new List<(string name, long size)>();
+                foreach (var item in filesElem.EnumerateArray())
+                {
+                    string name = item.TryGetProperty("name", out var nProp) ? (nProp.GetString() ?? "") : "";
+                    long size = item.TryGetProperty("size", out var sProp) && sProp.ValueKind == JsonValueKind.Number ? sProp.GetInt64() : -1;
+                    string safeName = Path.GetFileName(name);
+                    if (string.IsNullOrWhiteSpace(safeName) || safeName != name) continue;
+                    if (!allowedExts.Contains(Path.GetExtension(safeName))) continue;
+                    fileEntries.Add((safeName, size));
+                }
+
+                if (fileEntries.Count == 0)
+                {
+                    PostUpdateMessage(new { type = "IMPORT_COMPLETE", downloaded = 0, skipped = 0, cancelled = false });
+                    return;
+                }
+
+                int total = fileEntries.Count;
+                int downloaded = 0;
+                int skipped = 0;
+                bool cancelled = false;
+
+                for (int i = 0; i < total; i++)
+                {
+                    if (ct.IsCancellationRequested)
+                    {
+                        cancelled = true;
+                        break;
+                    }
+
+                    var (name, remoteSize) = fileEntries[i];
+                    string destPath = Path.Combine(folderPath, name);
+
+                    if (skipExisting && System.IO.File.Exists(destPath))
+                    {
+                        long localSize = new FileInfo(destPath).Length;
+                        if (remoteSize < 0 || localSize == remoteSize)
+                        {
+                            skipped++;
+                            double pctSkip = 5.0 + ((i + 1) * 92.0 / total);
+                            if ((i + 1) % 5 == 0 || i == total - 1)
+                            {
+                                PostUpdateMessage(new
+                                {
+                                    type = "IMPORT_PROGRESS",
+                                    percent = pctSkip,
+                                    message = $"Checking {i + 1}/{total} ({downloaded} downloaded, {skipped} skipped)..."
+                                });
+                            }
+                            continue;
+                        }
+                    }
+
+                    double pctNow = 5.0 + (i * 92.0 / total);
+                    PostUpdateMessage(new
+                    {
+                        type = "IMPORT_PROGRESS",
+                        percent = pctNow,
+                        message = $"Importing {i + 1}/{total}: {name}"
+                    });
+
+                    string fileUrl = $"{baseUrl}/api/file?name={Uri.EscapeDataString(name)}";
+                    string tmpPath = destPath + ".melosik_tmp";
+                    try
+                    {
+                        _suppressWatcherUntil = DateTime.UtcNow.AddSeconds(6);
+                        using var resp = await http.GetAsync(fileUrl, HttpCompletionOption.ResponseHeadersRead, ct);
+                        resp.EnsureSuccessStatusCode();
+                        await using (var netStream = await resp.Content.ReadAsStreamAsync(ct))
+                        await using (var fs = new FileStream(tmpPath, FileMode.Create, FileAccess.Write, FileShare.None, 65536, true))
+                        {
+                            await netStream.CopyToAsync(fs, 65536, ct);
+                        }
+                        if (System.IO.File.Exists(destPath)) System.IO.File.Delete(destPath);
+                        System.IO.File.Move(tmpPath, destPath);
+                        downloaded++;
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        try { if (System.IO.File.Exists(tmpPath)) System.IO.File.Delete(tmpPath); } catch { }
+                        cancelled = true;
+                        break;
+                    }
+                    catch
+                    {
+                        try { if (System.IO.File.Exists(tmpPath)) System.IO.File.Delete(tmpPath); } catch { }
+                    }
+                }
+
+                if (downloaded > 0)
+                {
+                    PostUpdateMessage(new { type = "IMPORT_PROGRESS", percent = 98, message = "Refreshing your music library..." });
+                    RescanAndSendFolderSongs(folderPath);
+                }
+
+                PostUpdateMessage(new
+                {
+                    type = "IMPORT_COMPLETE",
+                    downloaded = downloaded,
+                    skipped = skipped,
+                    cancelled = cancelled
+                });
+            }
+            catch (OperationCanceledException)
+            {
+                PostUpdateMessage(new { type = "IMPORT_COMPLETE", downloaded = 0, skipped = 0, cancelled = true });
+            }
+            catch (Exception ex)
+            {
+                PostUpdateMessage(new { type = "IMPORT_ERROR", message = $"Import failed: {ex.Message}" });
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _isImportingShare, 0);
             }
         }
     }
